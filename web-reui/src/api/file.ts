@@ -14,7 +14,7 @@ export const uploadFile = async (file: File, bizType?: string): Promise<FileItem
   if (bizType) {
     formData.append('bizType', bizType);
   }
-  return post<FileItem>('/app/files', formData, {
+  return post<FileItem>('/app/files/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
 };

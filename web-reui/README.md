@@ -1,5 +1,17 @@
 # web-reui — Admin Management Scaffold（ReUI 版前端）
 
+> **状态：已冻结（实验态，不再维护）**
+>
+> 本目录是 Ant Design 版 `frontend/` 的平行重构实验，用于验证 ReUI/shadcn 组件体系下的后台实现路径。
+> 项目已确认 **`frontend/`（Ant Design 版）是唯一目标前端**，因此：
+>
+> - 代码保留在仓库中作为参考实现，**不删除**；
+> - 不再投入功能开发与后端契约演进（后端契约变更后，本目录可能与实际接口不一致）；
+> - 缺陷修复与测试投入不再覆盖本目录，`npm run test` / `npm run test:e2e` 的结果仅供参考；
+> - 若后续需要复用，请以 `frontend/` + `backend/` 的当前契约为准重新对齐。
+>
+> 冻结决策记录见根目录 [`README.md`](../README.md) 与 [`docs/admin-management-scaffold-design.md`](../docs/admin-management-scaffold-design.md)。
+
 基于 **React 19 + TypeScript + Vite 8** 的后台管理 UI，组件体系采用 **ReUI（keenthemes/reui，shadcn 生态 registry 组件库，radix-nova 风格）**，
 是 `frontend/`（Ant Design 版）的平行重构版本。后端契约完全不变：`/api/app/**`、统一响应 `{code, message, data}`、`PageResult{items,total,page,size}` 服务端分页。
 

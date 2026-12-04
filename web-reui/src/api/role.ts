@@ -69,5 +69,5 @@ export const deleteRole = (id: number): Promise<void> => {
  * 分配权限给角色
  */
 export const assignPermissions = (roleId: number, permissionIds: number[]): Promise<void> => {
-  return post<void>(`/app/roles/${roleId}/permissions`, { permissionIds });
+  return post<void>(`/app/roles/${roleId}/permissions`, permissionIds);
 };
