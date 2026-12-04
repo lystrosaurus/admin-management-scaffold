@@ -40,4 +40,19 @@ public class EmployeeQueryPortImpl implements EmployeeQueryPort {
   public long countAll() {
     return employeeMpMapper.selectCount(new LambdaQueryWrapper<>());
   }
+
+  @Override
+  public List<Long> findIdsByOrgIds(Collection<Long> orgIds) {
+    if (orgIds == null || orgIds.isEmpty()) {
+      return List.of();
+    }
+    return employeeMpMapper
+        .selectList(
+            new LambdaQueryWrapper<EmployeePO>()
+                .select(EmployeePO::getId)
+                .in(EmployeePO::getPrimaryOrgId, orgIds))
+        .stream()
+        .map(EmployeePO::getId)
+        .toList();
+  }
 }

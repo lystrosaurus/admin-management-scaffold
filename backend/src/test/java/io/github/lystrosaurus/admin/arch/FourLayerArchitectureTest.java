@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 /**
  * 四层架构守卫（adapter / application / domain / infrastructure）。
  *
- * <p>波次 5C（登录日志事件化并独立为 audit 上下文）后：全部规则均已启用，覆盖 {@code ..system..}、 {@code
- * ..organization..}、{@code ..integration..}、{@code ..auth..}、{@code ..audit..} 上下文。仅检查生产代码（排除测试类）。
- * 规则细节见 {@code .trae/documents/ddd-four-layer-refactor-plan.md}。
+ * <p>波次 5C（登录日志事件化并独立为 audit 上下文）后：全部规则均已启用，覆盖 {@code ..system..}、 {@code ..organization..}、{@code
+ * ..integration..}、{@code ..auth..}、{@code ..audit..} 上下文。仅检查生产代码（排除测试类）。 规则细节见 {@code
+ * .trae/documents/ddd-four-layer-refactor-plan.md}。
  */
 @DisplayName("四层架构守卫（波次5C 全量启用，覆盖 system + organization + integration + auth + audit）")
 class FourLayerArchitectureTest {
@@ -75,6 +75,26 @@ class FourLayerArchitectureTest {
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage("org.springframework.web..", "jakarta.servlet..")
+        .allowEmptyShould(true)
+        .check(classes);
+  }
+
+  /**
+   * application 层不得反向依赖 adapter 层。
+   *
+   * <p>入参/出参 DTO（原 {@code adapter.request} / {@code adapter.response}）与分页封装 {@code PageResult} 已统一上移到各模块的
+   * {@code application.query} / {@code application.vo} 包，使依赖方向保持标准的 {@code adapter -> application -> domain}
+   * 单向流动；此规则固化该约束，防止 DTO 再次被放回 adapter 层而被 application 反向引用。
+   */
+  @Test
+  @DisplayName("application 不应依赖 adapter（入参/出参 DTO 必须位于 application 层）")
+  void application_should_not_depend_on_adapter() {
+    noClasses()
+        .that()
+        .resideInAPackage("..application..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("..adapter..")
         .allowEmptyShould(true)
         .check(classes);
   }

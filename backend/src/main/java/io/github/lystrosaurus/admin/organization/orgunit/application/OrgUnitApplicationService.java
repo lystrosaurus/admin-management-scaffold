@@ -1,9 +1,8 @@
 package io.github.lystrosaurus.admin.organization.orgunit.application;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
 import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitResponse;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitTreeResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitTreeResponse;
 import io.github.lystrosaurus.admin.organization.orgunit.application.assembler.OrgUnitAssembler;
 import io.github.lystrosaurus.admin.organization.orgunit.application.command.OrgUnitCreateCommand;
 import io.github.lystrosaurus.admin.organization.orgunit.application.command.OrgUnitQuery;
@@ -13,6 +12,7 @@ import io.github.lystrosaurus.admin.organization.orgunit.domain.acl.OrgUnitRepos
 import io.github.lystrosaurus.admin.organization.orgunit.domain.model.OrgUnit;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.model.OrgUnitErrorCode;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.model.OrgUnitId;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
@@ -124,9 +124,7 @@ public class OrgUnitApplicationService {
     Map<Long, String> nameMap = buildLeaderNameMap(result.records());
     List<OrgUnitResponse> responses =
         result.records().stream()
-            .map(
-                orgUnit ->
-                    assembler.toResponse(orgUnit, nameMap.get(orgUnit.managerEmployeeId())))
+            .map(orgUnit -> assembler.toResponse(orgUnit, nameMap.get(orgUnit.managerEmployeeId())))
             .toList();
 
     return new PageResult<>(responses, result.total(), result.pageNum(), result.pageSize());
@@ -160,8 +158,9 @@ public class OrgUnitApplicationService {
     if (orgUnit.managerEmployeeId() == null) {
       return null;
     }
-    return employeeQueryPort.findNamesByIds(List.of(orgUnit.managerEmployeeId())).get(
-        orgUnit.managerEmployeeId());
+    return employeeQueryPort
+        .findNamesByIds(List.of(orgUnit.managerEmployeeId()))
+        .get(orgUnit.managerEmployeeId());
   }
 
   private OrgUnit findOrThrow(Long id) {

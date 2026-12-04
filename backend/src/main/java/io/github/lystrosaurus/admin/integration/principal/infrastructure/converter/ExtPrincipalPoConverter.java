@@ -49,7 +49,8 @@ public class ExtPrincipalPoConverter {
   }
 
   /** 标识符领域对象转持久化对象 */
-  public ExtPrincipalIdentifierPO toIdentifierPo(Long principalId, ExtPrincipalIdentifier identifier) {
+  public ExtPrincipalIdentifierPO toIdentifierPo(
+      Long principalId, ExtPrincipalIdentifier identifier) {
     ExtPrincipalIdentifierPO po = new ExtPrincipalIdentifierPO();
     po.setId(identifier.id());
     po.setPrincipalId(principalId);
@@ -62,9 +63,6 @@ public class ExtPrincipalPoConverter {
   /** 标识符持久化对象转领域对象 */
   public ExtPrincipalIdentifier toIdentifierDomain(ExtPrincipalIdentifierPO po) {
     return new ExtPrincipalIdentifier(
-        po.getId(),
-        po.getIdType(),
-        po.getIdValue(),
-        Integer.valueOf(1).equals(po.getIsPrimary()));
+        po.getId(), po.getIdType(), po.getIdValue(), Integer.valueOf(1).equals(po.getIsPrimary()));
   }
 }

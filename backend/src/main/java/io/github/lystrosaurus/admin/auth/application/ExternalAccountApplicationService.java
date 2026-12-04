@@ -1,10 +1,11 @@
 package io.github.lystrosaurus.admin.auth.application;
 
-import io.github.lystrosaurus.admin.auth.adapter.response.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
 import io.github.lystrosaurus.admin.auth.application.command.BindExternalAccountCommand;
 import io.github.lystrosaurus.admin.auth.domain.acl.ExternalAccountRepository;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
 import io.github.lystrosaurus.admin.auth.domain.model.ExternalAccount;
+import io.github.lystrosaurus.admin.shared.domain.acl.OperationAuditPort;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
@@ -24,6 +25,7 @@ public class ExternalAccountApplicationService {
   private final ExternalAccountRepository accountRepository;
   private final UserRepository userRepository;
   private final TokenSessionPort tokenSessionPort;
+  private final OperationAuditPort operationAuditPort;
 
   /** 绑定三方账号 */
   @Transactional(rollbackFor = Exception.class)
@@ -59,11 +61,16 @@ public class ExternalAccountApplicationService {
             null,
             null,
             null);
-    return toResponse(accountRepository.save(account));
+    ExternalAccountResponse response = toResponse(accountRepository.save(account));
+    operationAuditPort.record(
+        "ACCOUNT_BIND",
+        "EXTERNAL_ACCOUNT",
+        response.id(),
+        "{\"providerId\":" + command.providerId() + "}");
+    return response;
   }
 
-  /** 解绑三方账号 */
-  @Transactional(rollbackFor = Exception.class)
+  /** 解绑三方账号 */  @Transactional(rollbackFor = Exception.class)
   public void unbind(Long id) {
     ExternalAccount account =
         accountRepository
@@ -77,6 +84,7 @@ public class ExternalAccountApplicationService {
 
     account.markUnbound();
     accountRepository.update(account);
+    operationAuditPort.record("ACCOUNT_UNBIND", "EXTERNAL_ACCOUNT", id, null);
   }
 
   /** 按ID查询三方账号 */

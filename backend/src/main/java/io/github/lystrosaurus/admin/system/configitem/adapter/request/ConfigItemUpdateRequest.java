@@ -1,6 +1,8 @@
 package io.github.lystrosaurus.admin.system.configitem.adapter.request;
 
 import io.github.lystrosaurus.admin.system.configitem.application.command.ConfigItemUpdateCommand;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * 配置项更新请求（字段与原 ConfigItemUpdateDTO 一致）。
@@ -12,7 +14,11 @@ import io.github.lystrosaurus.admin.system.configitem.application.command.Config
  * @param status 状态
  */
 public record ConfigItemUpdateRequest(
-    String configKey, String configValue, String configType, String description, String status) {
+    @Size(max = 64) String configKey,
+    @Size(max = 512) String configValue,
+    String configType,
+    @Size(max = 255) String description,
+    @Pattern(regexp = "ENABLED|DISABLED", message = "状态值不合法") String status) {
 
   /** 转为应用层命令 */
   public ConfigItemUpdateCommand toCommand() {

@@ -10,4 +10,8 @@ package io.github.lystrosaurus.admin.auth.domain.acl;
  * @param providerUserId 提供方用户ID（部分提供方在 code 换取阶段即可获得，如企业微信；为 null 时由 getUserInfo 获取）
  */
 public record OAuthTokenResponse(
-    String accessToken, String refreshToken, Long expiresIn, String tokenType, String providerUserId) {}
+    String accessToken,
+    String refreshToken,
+    Long expiresIn,
+    String tokenType,
+    String providerUserId) {}

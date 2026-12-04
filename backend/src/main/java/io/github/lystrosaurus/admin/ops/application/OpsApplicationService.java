@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.ops.application;
 
-import io.github.lystrosaurus.admin.ops.adapter.response.AppInfoResponse;
+import io.github.lystrosaurus.admin.ops.application.vo.AppInfoResponse;
 import java.lang.management.ManagementFactory;
 import java.time.Instant;
 import java.time.LocalDateTime;

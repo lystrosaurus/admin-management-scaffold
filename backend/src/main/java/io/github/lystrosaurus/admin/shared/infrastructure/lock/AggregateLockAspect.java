@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.shared.infrastructure.lock;
 
+import io.github.lystrosaurus.admin.shared.annotation.AggregateLock;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.shared.annotation.AggregateLock;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -65,8 +65,7 @@ public class AggregateLockAspect {
     try {
       lock = client.getLock(buildKey(joinPoint, aggregateLock));
       acquired =
-          lock.tryLock(
-              aggregateLock.waitSeconds(), aggregateLock.leaseSeconds(), TimeUnit.SECONDS);
+          lock.tryLock(aggregateLock.waitSeconds(), aggregateLock.leaseSeconds(), TimeUnit.SECONDS);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       log.warn("Aggregate lock interrupted, fail-open: {}", e.getMessage());

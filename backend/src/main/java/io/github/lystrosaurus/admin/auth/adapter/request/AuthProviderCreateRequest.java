@@ -27,13 +27,6 @@ public record AuthProviderCreateRequest(
   /** 转换为应用层命令 */
   public AuthProviderCreateCommand toCommand() {
     return new AuthProviderCreateCommand(
-        code,
-        name,
-        clientId,
-        clientSecretEncrypted,
-        redirectUri,
-        scopes,
-        enabled,
-        configJson);
+        code, name, clientId, clientSecretEncrypted, redirectUri, scopes, enabled, configJson);
   }
 }

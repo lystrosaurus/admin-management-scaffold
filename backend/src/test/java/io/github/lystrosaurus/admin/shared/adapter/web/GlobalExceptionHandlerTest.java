@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import java.util.Collections;
@@ -12,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -26,8 +27,11 @@ class GlobalExceptionHandlerTest {
   void should_return_api_response_when_handling_business_exception() {
     BusinessException exception = new BusinessException(ErrorCode.USER_NOT_FOUND);
 
-    ApiResponse<Void> response = globalExceptionHandler.handleBusinessException(exception);
+    ResponseEntity<ApiResponse<Void>> entity =
+        globalExceptionHandler.handleBusinessException(exception);
+    ApiResponse<Void> response = entity.getBody();
 
+    assertEquals(HttpStatus.OK, entity.getStatusCode());
     assertEquals(ErrorCode.USER_NOT_FOUND.getCode(), response.getCode());
     assertEquals(ErrorCode.USER_NOT_FOUND.getMessage(), response.getMessage());
     assertNull(response.getData());

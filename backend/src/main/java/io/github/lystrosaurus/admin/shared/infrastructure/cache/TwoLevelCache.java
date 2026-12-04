@@ -68,10 +68,7 @@ public class TwoLevelCache {
         l1Caches.computeIfAbsent(
             cacheName,
             name ->
-                Caffeine.newBuilder()
-                    .maximumSize(L1_MAXIMUM_SIZE)
-                    .expireAfterWrite(l1Ttl)
-                    .build());
+                Caffeine.newBuilder().maximumSize(L1_MAXIMUM_SIZE).expireAfterWrite(l1Ttl).build());
 
     Object l1Value = l1.getIfPresent(cacheKey);
     if (l1Value != null) {

@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.integration.identitylink.application.assembler;
 
-import io.github.lystrosaurus.admin.integration.identitylink.adapter.response.IdentityLinkCandidateResponse;
+import io.github.lystrosaurus.admin.integration.identitylink.application.vo.IdentityLinkCandidateResponse;
 import io.github.lystrosaurus.admin.integration.identitylink.domain.model.IdentityLinkCandidate;
 import org.springframework.stereotype.Component;
 

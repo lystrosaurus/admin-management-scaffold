@@ -5,13 +5,14 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
+import io.github.lystrosaurus.admin.shared.domain.acl.OperationAuditPort;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuQueryPort;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuSummary;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionQueryPort;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionSummary;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleDetailResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleDetailResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleResponse;
 import io.github.lystrosaurus.admin.system.role.application.assembler.RoleAssembler;
 import io.github.lystrosaurus.admin.system.role.application.command.RoleCreateCommand;
 import io.github.lystrosaurus.admin.system.role.application.command.RoleUpdateCommand;
@@ -48,6 +49,8 @@ class RoleApplicationServiceTest {
 
   @Mock private RoleAssembler assembler;
 
+  @Mock private OperationAuditPort operationAuditPort;
+
   @InjectMocks private RoleApplicationService roleApplicationService;
 
   private Role testRole;
@@ -59,15 +62,7 @@ class RoleApplicationServiceTest {
   void setUp() {
     testRole =
         Role.restore(
-            RoleId.of(1L),
-            "ADMIN",
-            "管理员",
-            "系统管理员角色",
-            1,
-            "ENABLED",
-            "ALL",
-            LocalDateTime.now(),
-            1);
+            RoleId.of(1L), "ADMIN", "管理员", "系统管理员角色", 1, "ENABLED", "ALL", LocalDateTime.now(), 1);
     createCommand = new RoleCreateCommand("ADMIN", "管理员", "系统管理员角色", 1, "ALL");
     updateCommand = new RoleUpdateCommand("超级管理员", "超级管理员角色", 1, "ENABLED", "ALL");
     roleResponse = new RoleResponse(1L, "ADMIN", "管理员", "系统管理员角色", "ENABLED", "ALL");
@@ -143,8 +138,17 @@ class RoleApplicationServiceTest {
         new PermissionSummary(1L, "user:read", "查看用户", "API", "user", "user", "read");
     MenuSummary menuSummary =
         new MenuSummary(
-            1L, 0L, "用户管理", "/user", "UserManagement", "user", 1, (byte) 1, "user:read",
-            (byte) 1, (byte) 1);
+            1L,
+            0L,
+            "用户管理",
+            "/user",
+            "UserManagement",
+            "user",
+            1,
+            (byte) 1,
+            "user:read",
+            (byte) 1,
+            (byte) 1);
     RoleDetailResponse detailResponse =
         new RoleDetailResponse(
             1L,

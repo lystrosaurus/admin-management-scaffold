@@ -1,9 +1,9 @@
 package io.github.lystrosaurus.admin.system.menu.infrastructure.acl;
 
+import io.github.lystrosaurus.admin.shared.infrastructure.cache.TwoLevelCache;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuQueryPort;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuQueryRepository;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuSummary;
-import io.github.lystrosaurus.admin.shared.infrastructure.cache.TwoLevelCache;
 import io.github.lystrosaurus.admin.system.menu.domain.model.Menu;
 import java.time.Duration;
 import java.util.List;

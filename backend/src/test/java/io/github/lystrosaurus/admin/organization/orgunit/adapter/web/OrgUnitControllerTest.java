@@ -11,16 +11,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
-import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.organization.orgunit.adapter.request.OrgUnitCreateRequest;
 import io.github.lystrosaurus.admin.organization.orgunit.adapter.request.OrgUnitUpdateRequest;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitResponse;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitTreeResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitTreeResponse;
 import io.github.lystrosaurus.admin.organization.orgunit.application.OrgUnitApplicationService;
 import io.github.lystrosaurus.admin.organization.orgunit.application.command.OrgUnitCreateCommand;
 import io.github.lystrosaurus.admin.organization.orgunit.application.command.OrgUnitUpdateCommand;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
+import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.test.SaTokenTest;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -164,8 +164,7 @@ class OrgUnitControllerTest extends SaTokenTest {
   @Test
   @DisplayName("应该成功分页查询组织单元")
   void should_find_page_successfully() throws Exception {
-    PageResult<OrgUnitResponse> pageResult =
-        new PageResult<>(List.of(orgUnitResponse), 1, 1, 10);
+    PageResult<OrgUnitResponse> pageResult = new PageResult<>(List.of(orgUnitResponse), 1, 1, 10);
     when(orgUnitApplicationService.findPage(any(), eq(1), eq(10))).thenReturn(pageResult);
 
     mockMvc

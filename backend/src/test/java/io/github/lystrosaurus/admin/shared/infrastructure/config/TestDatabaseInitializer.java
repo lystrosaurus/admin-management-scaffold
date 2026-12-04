@@ -17,13 +17,15 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 @TestConfiguration
 public class TestDatabaseInitializer {
 
+  private static final String PORT = System.getenv().getOrDefault("TEST_DB_PORT", "3306");
+
   private static final String URL =
-      "jdbc:mysql://localhost:3306/admin_scaffold_test"
+      "jdbc:mysql://localhost:" + PORT + "/admin_scaffold_test"
           + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
           + "&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true";
 
   private static final String ADMIN_URL =
-      "jdbc:mysql://localhost:3306"
+      "jdbc:mysql://localhost:" + PORT
           + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
           + "&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true";
 
@@ -84,7 +86,8 @@ public class TestDatabaseInitializer {
     try {
       Flyway flyway =
           Flyway.configure()
-              .dataSource(URL, "root", "root")
+              // 传入 DataSource 而非 url：避免 Flyway 内部创建连接池导致多上下文叠加后耗尽 MySQL 连接
+              .dataSource(new DriverManagerDataSource(URL, "root", "root"))
               .locations("classpath:db/migration")
               .baselineOnMigrate(true)
               .baselineVersion("0")

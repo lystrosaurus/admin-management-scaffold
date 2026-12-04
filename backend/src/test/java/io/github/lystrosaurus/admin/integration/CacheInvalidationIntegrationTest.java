@@ -66,8 +66,7 @@ class CacheInvalidationIntegrationTest extends BaseTest {
 
     List<String> reloaded = permissionQueryPort.findCodesByUserId(ADMIN_USER_ID);
     assertEquals(first, reloaded);
-    assertTrue(
-        Boolean.TRUE.equals(stringRedisTemplate.hasKey(PERMISSION_CACHE_KEY)), "再次查询应回源并回填");
+    assertTrue(Boolean.TRUE.equals(stringRedisTemplate.hasKey(PERMISSION_CACHE_KEY)), "再次查询应回源并回填");
   }
 
   private void evictCaches() {

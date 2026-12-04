@@ -1,14 +1,13 @@
 package io.github.lystrosaurus.admin.file.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
-import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
-import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
 import io.github.lystrosaurus.admin.file.adapter.request.FileQueryRequest;
-import io.github.lystrosaurus.admin.file.adapter.response.FileDownloadResponse;
-import io.github.lystrosaurus.admin.file.adapter.response.FileResponse;
+import io.github.lystrosaurus.admin.file.application.vo.FileDownloadResponse;
+import io.github.lystrosaurus.admin.file.application.vo.FileResponse;
 import io.github.lystrosaurus.admin.file.application.FileApplicationService;
 import io.github.lystrosaurus.admin.file.application.command.FileUploadCommand;
+import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,7 +38,6 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileController {
 
   private final FileApplicationService fileApplicationService;
-  private final TokenSessionPort tokenSessionPort;
 
   /** 分页查询文件列表 */
   @RequiresPermission("file:manage")
@@ -66,10 +64,7 @@ public class FileController {
     String encodedName =
         URLEncoder.encode(download.originalName(), StandardCharsets.UTF_8).replace("+", "%20");
     return ResponseEntity.ok()
-        .contentType(
-            download.mimeType() != null
-                ? MediaType.parseMediaType(download.mimeType())
-                : MediaType.APPLICATION_OCTET_STREAM)
+        .contentType(MediaType.APPLICATION_OCTET_STREAM)
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedName)
         .contentLength(download.sizeBytes())
         .body(resource);
@@ -81,8 +76,7 @@ public class FileController {
   public ApiResponse<FileResponse> upload(
       @RequestParam("file") MultipartFile file,
       @RequestParam(value = "bizType", required = false) String bizType) {
-    FileResponse response =
-        fileApplicationService.upload(toCommand(file), bizType, tokenSessionPort.currentUserId());
+    FileResponse response = fileApplicationService.upload(toCommand(file), bizType);
     return ApiResponse.success(response);
   }
 

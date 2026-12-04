@@ -10,6 +10,7 @@ import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,19 @@ class IdempotentIntegrationTest extends BaseTest {
 
   @Autowired private StringRedisTemplate stringRedisTemplate;
 
+  @Autowired private javax.sql.DataSource dataSource;
+
+  @Autowired private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+  /** V20 已禁用 V3 遗留的默认口令账号，本测试自行准备可登录的 admin 夹具。 */
+  @BeforeEach
+  void prepareAdminAccount() {
+    new org.springframework.jdbc.core.JdbcTemplate(dataSource)
+        .update(
+            "UPDATE sys_user SET status = 'ENABLED', password_hash = ? WHERE username = 'admin'",
+            passwordEncoder.encode("admin123"));
+  }
+
   @AfterEach
   void cleanUp() {
     Set<String> keys = stringRedisTemplate.keys("idempotent:user:create:*");
@@ -45,9 +59,7 @@ class IdempotentIntegrationTest extends BaseTest {
     String token = loginAsAdmin();
     String username = "idem_" + UUID.randomUUID().toString().replace("-", "");
     String body =
-        "{\"username\":\""
-            + username
-            + "\",\"password\":\"password123\",\"nickname\":\"幂等测试\"}";
+        "{\"username\":\"" + username + "\",\"password\":\"password123\",\"nickname\":\"幂等测试\"}";
 
     mockMvc
         .perform(

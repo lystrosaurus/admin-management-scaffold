@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.system.role.infrastructure.persistence.mapper.RoleMenuMpMapper;
 import io.github.lystrosaurus.admin.system.role.infrastructure.persistence.mapper.RoleOrgMpMapper;
 import io.github.lystrosaurus.admin.system.role.infrastructure.persistence.mapper.RolePermissionMpMapper;
@@ -34,6 +35,7 @@ class RoleAssociationPortImplTest {
   @Mock private RoleOrgMpMapper roleOrgMapper;
   @Mock private SqlSessionFactory sqlSessionFactory;
   @Mock private SqlSession sqlSession;
+  @Mock private IdGenerator idGenerator;
 
   private RoleAssociationPortImpl port;
 
@@ -45,7 +47,8 @@ class RoleAssociationPortImplTest {
             rolePermissionMapper,
             roleMenuMapper,
             roleOrgMapper,
-            sqlSessionFactory);
+            sqlSessionFactory,
+            idGenerator);
   }
 
   @Test

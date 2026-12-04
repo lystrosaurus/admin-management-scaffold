@@ -7,8 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.lystrosaurus.admin.BaseTest;
-import io.github.lystrosaurus.admin.auth.adapter.response.OAuthAuthorizeResponse;
-import io.github.lystrosaurus.admin.auth.adapter.response.OAuthLoginResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.OAuthAuthorizeResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.OAuthLoginResponse;
 import io.github.lystrosaurus.admin.auth.application.OAuthApplicationService;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
@@ -31,21 +31,20 @@ class OAuthControllerTest extends BaseTest {
   void should_return_authorize_url() throws Exception {
     OAuthAuthorizeResponse response =
         new OAuthAuthorizeResponse("https://open.feishu.cn/authorize?state=abc", "abc");
-    when(oauthApplicationService.authorize("LARK", null)).thenReturn(response);
+    when(oauthApplicationService.authorize("LARK", null, null)).thenReturn(response);
 
     mockMvc
         .perform(get("/public/oauth/LARK/authorize"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value(200))
-        .andExpect(
-            jsonPath("$.data.url").value("https://open.feishu.cn/authorize?state=abc"))
+        .andExpect(jsonPath("$.data.url").value("https://open.feishu.cn/authorize?state=abc"))
         .andExpect(jsonPath("$.data.state").value("abc"));
   }
 
   @Test
   @DisplayName("GET /public/oauth/{provider}/authorize — 提供方不存在")
   void should_return_error_when_provider_not_found() throws Exception {
-    when(oauthApplicationService.authorize("UNKNOWN", null))
+    when(oauthApplicationService.authorize("UNKNOWN", null, null))
         .thenThrow(new BusinessException(ErrorCode.OAUTH_PROVIDER_NOT_FOUND));
 
     mockMvc

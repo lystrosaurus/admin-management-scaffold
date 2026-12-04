@@ -3,7 +3,7 @@ package io.github.lystrosaurus.admin.organization.employee.application;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeResponse;
 import io.github.lystrosaurus.admin.organization.employee.application.assembler.EmployeeAssembler;
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeCreateCommand;
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeQuery;
@@ -13,7 +13,7 @@ import io.github.lystrosaurus.admin.organization.employee.domain.model.Employee;
 import io.github.lystrosaurus.admin.organization.employee.domain.model.EmployeeErrorCode;
 import io.github.lystrosaurus.admin.organization.employee.domain.model.EmployeeId;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.acl.OrgUnitQueryPort;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;

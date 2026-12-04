@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitResponse;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitTreeResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitTreeResponse;
 import io.github.lystrosaurus.admin.organization.orgunit.application.assembler.OrgUnitAssembler;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.acl.OrgUnitQueryRepository;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.acl.OrgUnitRepository;
@@ -103,18 +103,7 @@ class OrgUnitApplicationServiceTest {
   void should_resolve_leader_name() {
     OrgUnit orgUnit =
         OrgUnit.restore(
-            OrgUnitId.of(1L),
-            0L,
-            "C",
-            "技术部",
-            "/1/",
-            1,
-            5L,
-            0,
-            "ENABLED",
-            "MANUAL",
-            null,
-            null);
+            OrgUnitId.of(1L), 0L, "C", "技术部", "/1/", 1, 5L, 0, "ENABLED", "MANUAL", null, null);
     when(orgUnitRepository.findById(OrgUnitId.of(1L))).thenReturn(Optional.of(orgUnit));
     when(employeeQueryPort.findNamesByIds(List.of(5L))).thenReturn(Map.of(5L, "张三"));
 

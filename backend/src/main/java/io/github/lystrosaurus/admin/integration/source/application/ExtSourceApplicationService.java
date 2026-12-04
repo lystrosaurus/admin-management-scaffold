@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.integration.source.application;
 
-import io.github.lystrosaurus.admin.integration.source.adapter.response.ExtSourceResponse;
+import io.github.lystrosaurus.admin.integration.source.application.vo.ExtSourceResponse;
 import io.github.lystrosaurus.admin.integration.source.application.assembler.ExtSourceAssembler;
 import io.github.lystrosaurus.admin.integration.source.application.command.ExtSourceCreateCommand;
 import io.github.lystrosaurus.admin.integration.source.application.command.ExtSourceUpdateCommand;

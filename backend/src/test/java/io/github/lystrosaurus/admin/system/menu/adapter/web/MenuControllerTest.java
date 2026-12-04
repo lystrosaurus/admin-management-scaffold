@@ -17,7 +17,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import io.github.lystrosaurus.admin.BaseTest;
 import io.github.lystrosaurus.admin.system.menu.adapter.request.MenuCreateRequest;
 import io.github.lystrosaurus.admin.system.menu.adapter.request.MenuUpdateRequest;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.application.MenuApplicationService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -77,8 +77,8 @@ class MenuControllerTest extends BaseTest {
   @DisplayName("应该成功创建菜单")
   void should_create_menu_successfully() throws Exception {
     MenuCreateRequest request =
-        new MenuCreateRequest(null, "系统管理", "/system", "System", "setting", 1, (byte) 1, null,
-            (byte) 1);
+        new MenuCreateRequest(
+            null, "系统管理", "/system", "System", "setting", 1, (byte) 1, null, (byte) 1);
     when(menuApplicationService.create(any())).thenReturn(sampleResponse());
 
     mockMvc

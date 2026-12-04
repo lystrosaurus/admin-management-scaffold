@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.integration.principal.application;
 
-import io.github.lystrosaurus.admin.integration.principal.adapter.response.ExtPrincipalResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.application.assembler.ExtPrincipalAssembler;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalCreateCommand;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalUpdateCommand;
@@ -90,8 +90,7 @@ public class ExtPrincipalApplicationService {
   /** 查询外部主体详情 */
   public ExtPrincipalResponse findById(Long id) {
     ExtPrincipal principal = findOrThrow(id);
-    return assembler.toResponse(
-        principal, extSourceQueryPort.findNameById(principal.sourceId()));
+    return assembler.toResponse(principal, extSourceQueryPort.findNameById(principal.sourceId()));
   }
 
   /** 按条件查询外部主体列表 */

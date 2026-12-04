@@ -1,11 +1,11 @@
 package io.github.lystrosaurus.admin.integration.source.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
-import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.integration.source.adapter.request.ExtSourceCreateRequest;
 import io.github.lystrosaurus.admin.integration.source.adapter.request.ExtSourceUpdateRequest;
-import io.github.lystrosaurus.admin.integration.source.adapter.response.ExtSourceResponse;
+import io.github.lystrosaurus.admin.integration.source.application.vo.ExtSourceResponse;
 import io.github.lystrosaurus.admin.integration.source.application.ExtSourceApplicationService;
+import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -66,7 +66,7 @@ public class IntegrationSourceController {
   @RequiresPermission("integration:source:manage")
   @PutMapping("/{id}")
   public ApiResponse<ExtSourceResponse> update(
-      @PathVariable Long id, @RequestBody ExtSourceUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid ExtSourceUpdateRequest request) {
     ExtSourceResponse response = extSourceApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }

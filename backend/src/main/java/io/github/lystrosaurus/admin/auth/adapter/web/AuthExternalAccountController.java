@@ -1,11 +1,12 @@
 package io.github.lystrosaurus.admin.auth.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.adapter.request.ExternalAccountBindRequest;
-import io.github.lystrosaurus.admin.auth.adapter.response.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.auth.application.ExternalAccountApplicationService;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,7 +38,8 @@ public class AuthExternalAccountController {
   @RequiresPermission("auth:external-account:bind")
   @Idempotent(prefix = "auth:bind", ttlSeconds = 10)
   @PostMapping("/bind")
-  public ApiResponse<ExternalAccountResponse> bind(@RequestBody ExternalAccountBindRequest request) {
+  public ApiResponse<ExternalAccountResponse> bind(
+      @RequestBody @Valid ExternalAccountBindRequest request) {
     ExternalAccountResponse response = externalAccountApplicationService.bind(request.toCommand());
     return ApiResponse.success(response);
   }
@@ -77,8 +79,7 @@ public class AuthExternalAccountController {
   @RequiresPermission("auth:external-account:view")
   @GetMapping("/by-user/{userId}")
   public ApiResponse<List<ExternalAccountResponse>> listByUserId(@PathVariable Long userId) {
-    List<ExternalAccountResponse> accounts =
-        externalAccountApplicationService.listByUserId(userId);
+    List<ExternalAccountResponse> accounts = externalAccountApplicationService.listByUserId(userId);
     return ApiResponse.success(accounts);
   }
 

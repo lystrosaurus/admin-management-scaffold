@@ -29,8 +29,7 @@ class LoginAuditListenerTest {
     loginLogRepository = mock(LoginLogRepository.class);
     UserRepository userRepository = mock(UserRepository.class);
     listener =
-        new LoginAuditListener(
-            new LoginLogApplicationService(loginLogRepository, userRepository));
+        new LoginAuditListener(new LoginLogApplicationService(loginLogRepository, userRepository));
   }
 
   @Test
@@ -77,10 +76,8 @@ class LoginAuditListenerTest {
   @Test
   @DisplayName("监听方法应在事务提交后执行且无事务时回退执行")
   void should_listen_after_commit_with_fallback_execution() throws NoSuchMethodException {
-    Method method =
-        LoginAuditListener.class.getMethod("onLoginSucceeded", LoginSucceeded.class);
-    TransactionalEventListener annotation =
-        method.getAnnotation(TransactionalEventListener.class);
+    Method method = LoginAuditListener.class.getMethod("onLoginSucceeded", LoginSucceeded.class);
+    TransactionalEventListener annotation = method.getAnnotation(TransactionalEventListener.class);
 
     assertNotNull(annotation);
     assertEquals(TransactionPhase.AFTER_COMMIT, annotation.phase());

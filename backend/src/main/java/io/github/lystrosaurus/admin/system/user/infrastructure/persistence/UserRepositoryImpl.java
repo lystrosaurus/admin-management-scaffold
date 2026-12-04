@@ -52,8 +52,7 @@ public class UserRepositoryImpl extends GenericRepositoryImpl<User, UserId, User
 
   @Override
   public boolean existsByUsername(String username) {
-    return mapper.selectCount(
-            new LambdaQueryWrapper<UserPO>().eq(UserPO::getUsername, username))
+    return mapper.selectCount(new LambdaQueryWrapper<UserPO>().eq(UserPO::getUsername, username))
         > 0;
   }
 

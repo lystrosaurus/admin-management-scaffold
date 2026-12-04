@@ -19,6 +19,12 @@ import org.springframework.stereotype.Component;
 @Order(1)
 public class RequestLogFilter implements Filter {
 
+  private final ClientIpUtil clientIpUtil;
+
+  public RequestLogFilter(ClientIpUtil clientIpUtil) {
+    this.clientIpUtil = clientIpUtil;
+  }
+
   @Override
   public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
       throws IOException, ServletException {
@@ -29,7 +35,7 @@ public class RequestLogFilter implements Filter {
     String method = httpRequest.getMethod();
     String uri = httpRequest.getRequestURI();
     String queryString = httpRequest.getQueryString();
-    String clientIp = ClientIpUtil.getClientIp(httpRequest);
+    String clientIp = clientIpUtil.getClientIp(httpRequest);
 
     log.info(
         "请求开始: {} {} {} from {}", method, uri, queryString != null ? queryString : "", clientIp);

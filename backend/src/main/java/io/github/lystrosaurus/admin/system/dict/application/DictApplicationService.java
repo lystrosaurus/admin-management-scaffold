@@ -1,11 +1,11 @@
 package io.github.lystrosaurus.admin.system.dict.application;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.dict.adapter.response.DictResponse;
+import io.github.lystrosaurus.admin.system.dict.application.vo.DictResponse;
 import io.github.lystrosaurus.admin.system.dict.application.assembler.DictAssembler;
 import io.github.lystrosaurus.admin.system.dict.application.command.DictCreateCommand;
 import io.github.lystrosaurus.admin.system.dict.application.command.DictUpdateCommand;

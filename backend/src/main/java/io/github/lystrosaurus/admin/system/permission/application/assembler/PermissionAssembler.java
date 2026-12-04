@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.system.permission.application.assembler;
 
-import io.github.lystrosaurus.admin.system.permission.adapter.response.PermissionResponse;
+import io.github.lystrosaurus.admin.system.permission.application.vo.PermissionResponse;
 import io.github.lystrosaurus.admin.system.permission.domain.model.Permission;
 import org.springframework.stereotype.Component;
 

@@ -18,7 +18,7 @@ import io.github.lystrosaurus.admin.BaseTest;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.system.permission.adapter.request.PermissionCreateRequest;
 import io.github.lystrosaurus.admin.system.permission.adapter.request.PermissionUpdateRequest;
-import io.github.lystrosaurus.admin.system.permission.adapter.response.PermissionResponse;
+import io.github.lystrosaurus.admin.system.permission.application.vo.PermissionResponse;
 import io.github.lystrosaurus.admin.system.permission.application.PermissionApplicationService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -91,7 +91,8 @@ class PermissionControllerTest extends BaseTest {
   void should_find_all_permissions_successfully() throws Exception {
     when(permissionApplicationService.findAll())
         .thenReturn(
-            List.of(new PermissionResponse(1L, "user:read", "查看用户", "API", "user", "user", "read")));
+            List.of(
+                new PermissionResponse(1L, "user:read", "查看用户", "API", "user", "user", "read")));
 
     mockMvc
         .perform(get("/app/permissions"))
@@ -135,7 +136,8 @@ class PermissionControllerTest extends BaseTest {
   void should_find_permissions_by_role_successfully() throws Exception {
     when(permissionApplicationService.findByRoleId(2L))
         .thenReturn(
-            List.of(new PermissionResponse(1L, "user:read", "查看用户", "API", "user", "user", "read")));
+            List.of(
+                new PermissionResponse(1L, "user:read", "查看用户", "API", "user", "user", "read")));
 
     mockMvc
         .perform(get("/app/permissions/role/2"))
@@ -156,7 +158,7 @@ class PermissionControllerTest extends BaseTest {
             post("/app/permissions")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -172,7 +174,7 @@ class PermissionControllerTest extends BaseTest {
             put("/app/permissions/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -183,7 +185,7 @@ class PermissionControllerTest extends BaseTest {
 
     mockMvc
         .perform(delete("/app/permissions/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -194,7 +196,7 @@ class PermissionControllerTest extends BaseTest {
 
     mockMvc
         .perform(get("/app/permissions"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

@@ -2,6 +2,7 @@ package io.github.lystrosaurus.admin.system.role.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.github.lystrosaurus.admin.shared.domain.acl.DomainEventPublisher;
+import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.infrastructure.persistence.GenericRepositoryImpl;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleRepository;
 import io.github.lystrosaurus.admin.system.role.domain.model.Role;
@@ -29,6 +30,7 @@ public class RoleRepositoryImpl extends GenericRepositoryImpl<Role, RoleId, Role
   private final RolePermissionMpMapper rolePermissionMapper;
   private final RoleMenuMpMapper roleMenuMapper;
   private final SqlSessionFactory sqlSessionFactory;
+  private final IdGenerator idGenerator;
 
   public RoleRepositoryImpl(
       RoleMpMapper mapper,
@@ -36,12 +38,14 @@ public class RoleRepositoryImpl extends GenericRepositoryImpl<Role, RoleId, Role
       RolePoConverter converter,
       RolePermissionMpMapper rolePermissionMapper,
       RoleMenuMpMapper roleMenuMapper,
-      SqlSessionFactory sqlSessionFactory) {
+      SqlSessionFactory sqlSessionFactory,
+      IdGenerator idGenerator) {
     super(mapper, eventPublisher);
     this.converter = converter;
     this.rolePermissionMapper = rolePermissionMapper;
     this.roleMenuMapper = roleMenuMapper;
     this.sqlSessionFactory = sqlSessionFactory;
+    this.idGenerator = idGenerator;
   }
 
   @Override
@@ -86,6 +90,7 @@ public class RoleRepositoryImpl extends GenericRepositoryImpl<Role, RoleId, Role
       RolePermissionMpMapper batchMapper = sqlSession.getMapper(RolePermissionMpMapper.class);
       for (Long permissionId : permissionIds) {
         RolePermissionPO po = new RolePermissionPO();
+        po.setId(idGenerator.nextId());
         po.setRoleId(roleId.value());
         po.setPermissionId(permissionId);
         batchMapper.insert(po);
@@ -105,6 +110,7 @@ public class RoleRepositoryImpl extends GenericRepositoryImpl<Role, RoleId, Role
       RoleMenuMpMapper batchMapper = sqlSession.getMapper(RoleMenuMpMapper.class);
       for (Long menuId : menuIds) {
         RoleMenuPO po = new RoleMenuPO();
+        po.setId(idGenerator.nextId());
         po.setRoleId(roleId.value());
         po.setMenuId(menuId);
         batchMapper.insert(po);

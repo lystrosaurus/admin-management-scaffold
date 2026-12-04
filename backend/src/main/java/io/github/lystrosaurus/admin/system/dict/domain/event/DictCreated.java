@@ -20,6 +20,10 @@ public record DictCreated(
   /** 创建事件实例 */
   public static DictCreated of(Long dictId, String dictType) {
     return new DictCreated(
-        dictId, dictType, UUID.randomUUID().toString(), LocalDateTime.now(), String.valueOf(dictId));
+        dictId,
+        dictType,
+        UUID.randomUUID().toString(),
+        LocalDateTime.now(),
+        String.valueOf(dictId));
   }
 }

@@ -41,13 +41,15 @@ public class PermissionRepositoryImpl
   @Override
   public Optional<Permission> findByCode(String code) {
     return Optional.ofNullable(
-            mapper.selectOne(new LambdaQueryWrapper<PermissionPO>().eq(PermissionPO::getCode, code)))
+            mapper.selectOne(
+                new LambdaQueryWrapper<PermissionPO>().eq(PermissionPO::getCode, code)))
         .map(this::toDomain);
   }
 
   @Override
   public boolean existsByCode(String code) {
-    return mapper.selectCount(new LambdaQueryWrapper<PermissionPO>().eq(PermissionPO::getCode, code))
+    return mapper.selectCount(
+            new LambdaQueryWrapper<PermissionPO>().eq(PermissionPO::getCode, code))
         > 0;
   }
 

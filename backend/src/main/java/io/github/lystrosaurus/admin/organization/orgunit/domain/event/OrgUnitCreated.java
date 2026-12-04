@@ -20,6 +20,10 @@ public record OrgUnitCreated(
   /** 创建事件实例 */
   public static OrgUnitCreated of(Long orgUnitId, String code) {
     return new OrgUnitCreated(
-        orgUnitId, code, UUID.randomUUID().toString(), LocalDateTime.now(), String.valueOf(orgUnitId));
+        orgUnitId,
+        code,
+        UUID.randomUUID().toString(),
+        LocalDateTime.now(),
+        String.valueOf(orgUnitId));
   }
 }

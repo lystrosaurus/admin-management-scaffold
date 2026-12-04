@@ -1,6 +1,7 @@
 package io.github.lystrosaurus.admin.system.menu.adapter.request;
 
 import io.github.lystrosaurus.admin.system.menu.application.command.MenuUpdateCommand;
+import jakarta.validation.constraints.Size;
 
 /**
  * 菜单更新请求（字段与原 MenuUpdateDTO 一致）。
@@ -16,13 +17,13 @@ import io.github.lystrosaurus.admin.system.menu.application.command.MenuUpdateCo
  * @param status 状态
  */
 public record MenuUpdateRequest(
-    String name,
-    String path,
-    String component,
-    String icon,
+    @Size(max = 64) String name,
+    @Size(max = 255) String path,
+    @Size(max = 255) String component,
+    @Size(max = 64) String icon,
     Integer sortOrder,
     Byte type,
-    String permissionCode,
+    @Size(max = 64) String permissionCode,
     Byte visible,
     Byte status) {
 

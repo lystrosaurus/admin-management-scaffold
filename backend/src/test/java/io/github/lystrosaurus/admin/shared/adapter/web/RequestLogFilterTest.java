@@ -2,6 +2,7 @@ package io.github.lystrosaurus.admin.shared.adapter.web;
 
 import static org.mockito.Mockito.*;
 
+import io.github.lystrosaurus.admin.shared.adapter.web.util.ClientIpUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,8 @@ class RequestLogFilterTest {
 
   @Mock private FilterChain filterChain;
 
+  @Mock private ClientIpUtil clientIpUtil;
+
   @InjectMocks private RequestLogFilter requestLogFilter;
 
   @Test
@@ -31,7 +34,7 @@ class RequestLogFilterTest {
     when(request.getMethod()).thenReturn("GET");
     when(request.getRequestURI()).thenReturn("/api/test");
     when(request.getQueryString()).thenReturn("param=value");
-    when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+    when(clientIpUtil.getClientIp(request)).thenReturn("127.0.0.1");
     when(response.getStatus()).thenReturn(200);
 
     // 执行过滤器
@@ -44,7 +47,7 @@ class RequestLogFilterTest {
     verify(request).getMethod();
     verify(request).getRequestURI();
     verify(request).getQueryString();
-    verify(request).getRemoteAddr();
+    verify(clientIpUtil).getClientIp(request);
   }
 
   @Test
@@ -52,7 +55,7 @@ class RequestLogFilterTest {
     when(request.getMethod()).thenReturn("POST");
     when(request.getRequestURI()).thenReturn("/api/test");
     when(request.getQueryString()).thenReturn(null);
-    when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+    when(clientIpUtil.getClientIp(request)).thenReturn("127.0.0.1");
     when(response.getStatus()).thenReturn(201);
 
     requestLogFilter.doFilter(request, response, filterChain);
@@ -65,7 +68,7 @@ class RequestLogFilterTest {
     when(request.getMethod()).thenReturn("GET");
     when(request.getRequestURI()).thenReturn("/api/test");
     when(request.getQueryString()).thenReturn(null);
-    when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+    when(clientIpUtil.getClientIp(request)).thenReturn("127.0.0.1");
     when(response.getStatus()).thenReturn(500);
 
     doThrow(new RuntimeException("测试异常")).when(filterChain).doFilter(request, response);

@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.permission.adapter.response.PermissionResponse;
+import io.github.lystrosaurus.admin.system.permission.application.vo.PermissionResponse;
 import io.github.lystrosaurus.admin.system.permission.application.assembler.PermissionAssembler;
 import io.github.lystrosaurus.admin.system.permission.application.command.PermissionCreateCommand;
 import io.github.lystrosaurus.admin.system.permission.application.command.PermissionUpdateCommand;
@@ -103,8 +103,7 @@ class PermissionApplicationServiceTest {
 
     PermissionResponse result =
         permissionApplicationService.update(
-            1L,
-            new PermissionUpdateCommand("查看用户", "API", "user", "user", "read", "ENABLED"));
+            1L, new PermissionUpdateCommand("查看用户", "API", "user", "user", "read", "ENABLED"));
 
     assertNotNull(result);
     verify(permissionRepository).save(any(Permission.class));
@@ -121,8 +120,7 @@ class PermissionApplicationServiceTest {
             () ->
                 permissionApplicationService.update(
                     999L,
-                    new PermissionUpdateCommand(
-                        "查看用户", "API", "user", "user", "read", "ENABLED")));
+                    new PermissionUpdateCommand("查看用户", "API", "user", "user", "read", "ENABLED")));
 
     assertEquals(PermissionErrorCode.PERMISSION_NOT_FOUND.code(), exception.code());
   }

@@ -1,17 +1,17 @@
 package io.github.lystrosaurus.admin.auth.application;
 
-import io.github.lystrosaurus.admin.audit.adapter.response.LoginLogResponse;
+import io.github.lystrosaurus.admin.audit.application.vo.LoginLogResponse;
 import io.github.lystrosaurus.admin.audit.application.LoginLogApplicationService;
-import io.github.lystrosaurus.admin.auth.adapter.response.ExternalAccountResponse;
-import io.github.lystrosaurus.admin.auth.adapter.response.ProfileResponse;
-import io.github.lystrosaurus.admin.auth.adapter.response.SecurityProfileResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ProfileResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.SecurityProfileResponse;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuQueryPort;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuSummary;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryPort;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.UserApplicationService;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
 import java.util.List;

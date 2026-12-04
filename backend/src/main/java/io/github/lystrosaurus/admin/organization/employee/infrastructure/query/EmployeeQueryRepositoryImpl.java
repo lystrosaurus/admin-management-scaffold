@@ -11,6 +11,7 @@ import io.github.lystrosaurus.admin.organization.employee.infrastructure.persist
 import io.github.lystrosaurus.admin.organization.employee.infrastructure.persistence.po.EmployeePO;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
+import io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +27,7 @@ public class EmployeeQueryRepositoryImpl implements EmployeeQueryRepository {
   private final EmployeeMpMapper employeeMpMapper;
   private final EmployeeOrgMpMapper employeeOrgMpMapper;
   private final EmployeePoConverter converter;
+  private final DataScopeHelper dataScopeHelper;
 
   @Override
   public Optional<Employee> findByEmployeeNo(String employeeNo) {
@@ -102,6 +104,9 @@ public class EmployeeQueryRepositoryImpl implements EmployeeQueryRepository {
     if (primaryOrgId != null) {
       wrapper.eq(EmployeePO::getPrimaryOrgId, primaryOrgId);
     }
+
+    // 数据权限：按当前用户角色的 data_scope_type 收敛可见组织范围（ALL 不限制）
+    dataScopeHelper.applyOrgScope(wrapper, EmployeePO::getPrimaryOrgId);
 
     wrapper.orderByDesc(EmployeePO::getCreatedAt);
     return wrapper;

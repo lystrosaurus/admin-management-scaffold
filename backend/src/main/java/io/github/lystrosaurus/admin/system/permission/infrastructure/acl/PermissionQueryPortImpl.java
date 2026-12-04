@@ -1,10 +1,10 @@
 package io.github.lystrosaurus.admin.system.permission.infrastructure.acl;
 
+import io.github.lystrosaurus.admin.shared.infrastructure.cache.TwoLevelCache;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionQueryPort;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionQueryRepository;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionSummary;
 import io.github.lystrosaurus.admin.system.permission.domain.model.Permission;
-import io.github.lystrosaurus.admin.shared.infrastructure.cache.TwoLevelCache;
 import java.time.Duration;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

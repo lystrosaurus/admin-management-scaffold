@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -24,6 +25,10 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Slf4j
 @Component
 @ConditionalOnBean(RedisTemplate.class)
+@ConditionalOnProperty(
+    name = "auth.token-version.enabled",
+    havingValue = "true",
+    matchIfMissing = true)
 @RequiredArgsConstructor
 public class TokenVersionInterceptor implements HandlerInterceptor {
 
@@ -41,8 +46,10 @@ public class TokenVersionInterceptor implements HandlerInterceptor {
     String redisKey = TOKEN_VERSION_KEY_PREFIX + userId;
     Object storedVersion = redisTemplate.opsForValue().get(redisKey);
     if (storedVersion == null) {
-      // 会话中无 tokenVersion，说明是旧 Token（登录时未写入新版 Sa-Token Session），放行
-      return true;
+      // fail-closed：会话缺少 tokenVersion 说明会话已过期或被吊销，拒绝访问而非放行
+      log.warn("Token version missing for userId={}, session rejected", userId);
+      StpUtil.logout();
+      throw new BusinessException(ErrorCode.AUTH_401);
     }
 
     // 2. 从数据库获取当前 tokenVersion

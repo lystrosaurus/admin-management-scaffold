@@ -8,11 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.auth.adapter.response.ProfileResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ProfileResponse;
 import io.github.lystrosaurus.admin.auth.application.ProfileApplicationService;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.user.adapter.request.ChangePasswordRequest;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
 import io.github.lystrosaurus.admin.test.SaTokenTest;
 import java.time.LocalDateTime;
@@ -58,8 +58,8 @@ class ProfileControllerTest extends SaTokenTest {
 
     MenuResponse menuResponse =
         new MenuResponse(
-            1L, null, "系统管理", "/system", "Layout", "setting", 1, (byte) 1, null, (byte) 1,
-            (byte) 1, List.of());
+            1L, null, "系统管理", "/system", "Layout", "setting", 1, (byte) 1, null, (byte) 1, (byte) 1,
+            List.of());
 
     profileResponse =
         new ProfileResponse(
@@ -84,9 +84,7 @@ class ProfileControllerTest extends SaTokenTest {
   void should_change_own_password_successfully() throws Exception {
     ChangePasswordRequest changePasswordRequest =
         new ChangePasswordRequest("oldPassword", "newPassword");
-    doNothing()
-        .when(profileApplicationService)
-        .changePassword(any(ChangePasswordCommand.class));
+    doNothing().when(profileApplicationService).changePassword(any(ChangePasswordCommand.class));
 
     mockMvc
         .perform(

@@ -1,17 +1,20 @@
 package io.github.lystrosaurus.admin.organization.orgunit.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
-import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
 import io.github.lystrosaurus.admin.organization.orgunit.adapter.request.OrgUnitCreateRequest;
 import io.github.lystrosaurus.admin.organization.orgunit.adapter.request.OrgUnitUpdateRequest;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitResponse;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitTreeResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitTreeResponse;
 import io.github.lystrosaurus.admin.organization.orgunit.application.OrgUnitApplicationService;
 import io.github.lystrosaurus.admin.organization.orgunit.application.command.OrgUnitQuery;
+import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>提供组织单元管理相关接口
  */
+@Validated
 @RestController
 @RequestMapping("/app/org-units")
 @RequiredArgsConstructor
@@ -70,7 +74,7 @@ public class OrgUnitController {
   @RequiresPermission("organization:org-unit:update")
   @PutMapping("/{id}")
   public ApiResponse<OrgUnitResponse> update(
-      @PathVariable Long id, @RequestBody OrgUnitUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid OrgUnitUpdateRequest request) {
     OrgUnitResponse response = orgUnitApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }
@@ -101,8 +105,8 @@ public class OrgUnitController {
   @RequiresPermission("organization:org-unit:view")
   @GetMapping
   public ApiResponse<PageResult<OrgUnitResponse>> findPage(
-      @RequestParam(defaultValue = "1") int page,
-      @RequestParam(defaultValue = "10") int size,
+      @RequestParam(defaultValue = "1") @Min(1) int page,
+      @RequestParam(defaultValue = "10") @Min(1) @Max(200) int size,
       @RequestParam(required = false) String keyword,
       @RequestParam(required = false) String status,
       @RequestParam(required = false) Long parentId) {

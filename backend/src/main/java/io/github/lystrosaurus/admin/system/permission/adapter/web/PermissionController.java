@@ -4,7 +4,7 @@ import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.system.permission.adapter.request.PermissionCreateRequest;
 import io.github.lystrosaurus.admin.system.permission.adapter.request.PermissionUpdateRequest;
-import io.github.lystrosaurus.admin.system.permission.adapter.response.PermissionResponse;
+import io.github.lystrosaurus.admin.system.permission.application.vo.PermissionResponse;
 import io.github.lystrosaurus.admin.system.permission.application.PermissionApplicationService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -66,7 +66,7 @@ public class PermissionController {
   @RequiresPermission("system:permission:update")
   @PutMapping("/{id}")
   public ApiResponse<PermissionResponse> update(
-      @PathVariable Long id, @RequestBody PermissionUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid PermissionUpdateRequest request) {
     PermissionResponse response = permissionApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }

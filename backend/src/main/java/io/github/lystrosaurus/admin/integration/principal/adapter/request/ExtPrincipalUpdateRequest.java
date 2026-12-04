@@ -1,6 +1,8 @@
 package io.github.lystrosaurus.admin.integration.principal.adapter.request;
 
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalUpdateCommand;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * 外部主体更新请求（字段与原 ExtPrincipalUpdateDTO 一致）。
@@ -12,10 +14,15 @@ import io.github.lystrosaurus.admin.integration.principal.application.command.Ex
  * @param linkStatus 关联状态
  */
 public record ExtPrincipalUpdateRequest(
-    String displayName, String status, String canonicalType, Long canonicalId, String linkStatus) {
+    @Size(max = 64) String displayName,
+    @Pattern(regexp = "ACTIVE|INACTIVE", message = "状态值不合法") String status,
+    String canonicalType,
+    Long canonicalId,
+    String linkStatus) {
 
   /** 转为应用层命令 */
   public ExtPrincipalUpdateCommand toCommand() {
-    return new ExtPrincipalUpdateCommand(displayName, status, canonicalType, canonicalId, linkStatus);
+    return new ExtPrincipalUpdateCommand(
+        displayName, status, canonicalType, canonicalId, linkStatus);
   }
 }

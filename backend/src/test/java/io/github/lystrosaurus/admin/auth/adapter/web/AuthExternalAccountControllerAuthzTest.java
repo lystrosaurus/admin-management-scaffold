@@ -27,8 +27,8 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * AuthExternalAccountController 授权回归测试。
  *
- * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。
- * 所有端点均需 auth:external-account:* 权限码；本测试是启用默认拒绝前的回归守门。
+ * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。 所有端点均需
+ * auth:external-account:* 权限码；本测试是启用默认拒绝前的回归守门。
  */
 @DisplayName("AuthExternalAccountController 授权回归测试")
 class AuthExternalAccountControllerAuthzTest extends BaseTest {
@@ -48,8 +48,12 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
     stpUtilMock.when(StpUtil::getTokenValue).thenReturn("mock-jwt-token");
     stpUtilMock.when(() -> StpUtil.checkPermission(anyString())).thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.checkRole(anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionOr(anyString(), anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionAnd(anyString(), anyString())).thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionOr(anyString(), anyString()))
+        .thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionAnd(anyString(), anyString()))
+        .thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.hasRole(anyString())).thenReturn(true);
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(true);
   }
@@ -71,8 +75,7 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        new ExternalAccountBindRequest(
-                            null, null, null, null, null, null, null))))
+                        new ExternalAccountBindRequest(null, null, null, null, null, null, null))))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value(200));
   }
@@ -87,9 +90,8 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        new ExternalAccountBindRequest(
-                            null, null, null, null, null, null, null))))
-        .andExpect(status().isOk())
+                        new ExternalAccountBindRequest(null, null, null, null, null, null, null))))
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -109,7 +111,7 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(delete("/app/auth/external-accounts/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -129,7 +131,7 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/auth/external-accounts/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -148,7 +150,7 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/auth/external-accounts/by-user/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -167,7 +169,7 @@ class AuthExternalAccountControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/auth/external-accounts/by-employee/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

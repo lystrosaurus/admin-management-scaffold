@@ -4,13 +4,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
+import io.github.lystrosaurus.admin.shared.domain.acl.OperationAuditPort;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.assembler.UserAssembler;
 import io.github.lystrosaurus.admin.system.user.application.command.BindEmployeeCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
@@ -53,6 +54,8 @@ class UserApplicationServiceTest {
   @Mock private PasswordEncoder passwordEncoder;
 
   @Mock private UserAssembler userAssembler;
+
+  @Mock private OperationAuditPort operationAuditPort;
 
   @InjectMocks private UserApplicationService userApplicationService;
 
@@ -155,7 +158,8 @@ class UserApplicationServiceTest {
 
     // When & Then
     DomainException exception =
-        assertThrows(DomainException.class, () -> userApplicationService.update(999L, updateCommand));
+        assertThrows(
+            DomainException.class, () -> userApplicationService.update(999L, updateCommand));
     assertEquals(UserErrorCode.USER_NOT_FOUND.code(), exception.code());
     verify(userRepository).findById(UserId.of(999L));
     verify(userRepository, never()).save(any());
@@ -241,7 +245,8 @@ class UserApplicationServiceTest {
   @DisplayName("应该成功修改密码")
   void should_change_password_when_old_password_matches() {
     // Given
-    ChangePasswordCommand changePasswordCommand = new ChangePasswordCommand("oldpassword", "newpassword123");
+    ChangePasswordCommand changePasswordCommand =
+        new ChangePasswordCommand("oldpassword", "newpassword123");
     User userWithOldPassword =
         User.restore(
             UserId.of(1L),
@@ -276,7 +281,8 @@ class UserApplicationServiceTest {
   @DisplayName("修改密码时旧密码错误应该抛出异常")
   void should_throw_exception_when_old_password_mismatch() {
     // Given
-    ChangePasswordCommand changePasswordCommand = new ChangePasswordCommand("wrongpassword", "newpassword123");
+    ChangePasswordCommand changePasswordCommand =
+        new ChangePasswordCommand("wrongpassword", "newpassword123");
     User userWithOldPassword =
         User.restore(
             UserId.of(1L),
@@ -309,7 +315,8 @@ class UserApplicationServiceTest {
   @DisplayName("修改密码时用户不存在应该抛出异常")
   void should_throw_exception_when_change_password_for_nonexistent_user() {
     // Given
-    ChangePasswordCommand changePasswordCommand = new ChangePasswordCommand("oldpassword", "newpassword123");
+    ChangePasswordCommand changePasswordCommand =
+        new ChangePasswordCommand("oldpassword", "newpassword123");
     when(userRepository.findById(UserId.of(999L))).thenReturn(Optional.empty());
 
     // When & Then

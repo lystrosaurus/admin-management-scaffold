@@ -32,8 +32,7 @@ public class OrgUnitQueryRepositoryImpl implements OrgUnitQueryRepository {
   }
 
   @Override
-  public Page<OrgUnit> findPage(
-      String keyword, String status, Long parentId, PageQuery pageQuery) {
+  public Page<OrgUnit> findPage(String keyword, String status, Long parentId, PageQuery pageQuery) {
     com.baomidou.mybatisplus.extension.plugins.pagination.Page<OrgUnitPO> mpPage =
         new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(
             pageQuery.pageNum(), pageQuery.pageSize());

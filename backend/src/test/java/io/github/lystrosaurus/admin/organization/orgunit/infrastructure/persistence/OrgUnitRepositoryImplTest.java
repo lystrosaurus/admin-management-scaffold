@@ -40,18 +40,7 @@ class OrgUnitRepositoryImplTest {
     orgUnitRepository = new OrgUnitRepositoryImpl(orgUnitMapper, eventPublisher, converter);
     testOrgUnit =
         OrgUnit.restore(
-            OrgUnitId.of(1L),
-            0L,
-            "HQ",
-            "总公司",
-            "/1/",
-            1,
-            null,
-            0,
-            "ENABLED",
-            "MANUAL",
-            null,
-            null);
+            OrgUnitId.of(1L), 0L, "HQ", "总公司", "/1/", 1, null, 0, "ENABLED", "MANUAL", null, null);
     testPo = converter.toPo(testOrgUnit);
   }
 

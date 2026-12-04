@@ -1,6 +1,9 @@
 package io.github.lystrosaurus.admin.organization.employee.adapter.request;
 
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeUpdateCommand;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
@@ -18,13 +21,14 @@ import java.time.LocalDate;
  * @param userId 关联系统用户ID（可空）
  */
 public record EmployeeUpdateRequest(
-    String name,
-    String preferredName,
-    String mobile,
-    String email,
-    String jobTitle,
+    @Size(max = 64) String name,
+    @Size(max = 64) String preferredName,
+    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确") String mobile,
+    @Email(message = "邮箱格式不正确") String email,
+    @Size(max = 64) String jobTitle,
     Long primaryOrgId,
-    String employmentStatus,
+    @Pattern(regexp = "ACTIVE|RESIGNED|SUSPENDED", message = "在职状态值不合法")
+        String employmentStatus,
     LocalDate entryDate,
     LocalDate leaveDate,
     Long userId) {
@@ -32,6 +36,15 @@ public record EmployeeUpdateRequest(
   /** 转为应用层命令 */
   public EmployeeUpdateCommand toCommand() {
     return new EmployeeUpdateCommand(
-        name, preferredName, mobile, email, jobTitle, primaryOrgId, employmentStatus, entryDate, leaveDate, userId);
+        name,
+        preferredName,
+        mobile,
+        email,
+        jobTitle,
+        primaryOrgId,
+        employmentStatus,
+        entryDate,
+        leaveDate,
+        userId);
   }
 }

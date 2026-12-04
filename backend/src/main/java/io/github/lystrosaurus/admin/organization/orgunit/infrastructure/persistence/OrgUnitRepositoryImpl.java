@@ -51,8 +51,7 @@ public class OrgUnitRepositoryImpl
 
   @Override
   public boolean hasChildren(Long id) {
-    return mapper.selectCount(
-            new LambdaQueryWrapper<OrgUnitPO>().eq(OrgUnitPO::getParentId, id))
+    return mapper.selectCount(new LambdaQueryWrapper<OrgUnitPO>().eq(OrgUnitPO::getParentId, id))
         > 0;
   }
 }

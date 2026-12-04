@@ -1,6 +1,7 @@
 package io.github.lystrosaurus.admin.auth.adapter.request;
 
 import io.github.lystrosaurus.admin.auth.application.command.BindExternalAccountCommand;
+import jakarta.validation.constraints.Size;
 
 /**
  * 三方账号绑定请求。
@@ -20,8 +21,8 @@ public record ExternalAccountBindRequest(
     String providerUserId,
     Long userId,
     Long employeeId,
-    String nickname,
-    String avatarUrl,
+    @Size(max = 64) String nickname,
+    @Size(max = 512) String avatarUrl,
     String identifierJson) {
 
   /** 转换为应用层命令（丢弃不安全的 userId） */

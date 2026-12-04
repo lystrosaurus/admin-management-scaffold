@@ -1,10 +1,10 @@
 package io.github.lystrosaurus.admin.audit.application;
 
-import io.github.lystrosaurus.admin.audit.adapter.request.OperationLogQueryRequest;
-import io.github.lystrosaurus.admin.audit.adapter.response.OperationLogResponse;
+import io.github.lystrosaurus.admin.audit.application.query.OperationLogQueryRequest;
+import io.github.lystrosaurus.admin.audit.application.vo.OperationLogResponse;
 import io.github.lystrosaurus.admin.audit.domain.acl.OperationLogRepository;
 import io.github.lystrosaurus.admin.audit.domain.model.OperationLog;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
 import io.github.lystrosaurus.admin.system.user.domain.model.User;
@@ -31,8 +31,7 @@ public class OperationLogApplicationService {
       String detailJson,
       String ipAddress) {
     OperationLog log =
-        OperationLog.record(
-            userId, operationType, targetType, targetId, detailJson, ipAddress);
+        OperationLog.record(userId, operationType, targetType, targetId, detailJson, ipAddress);
     operationLogRepository.save(log);
   }
 

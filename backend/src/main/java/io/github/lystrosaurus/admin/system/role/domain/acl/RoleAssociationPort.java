@@ -24,6 +24,9 @@ public interface RoleAssociationPort {
   /** 查询用户拥有的菜单ID列表（经用户角色 → 角色菜单两级关联） */
   List<Long> findMenuIdsByUserId(Long userId);
 
+  /** 查询拥有该角色的用户ID列表（权限/菜单变更后用于吊销会话） */
+  List<Long> findUserIdsByRoleId(Long roleId);
+
   /** 查询角色绑定的组织ID列表（数据权限 CUSTOM/ORG_TREE/ORG_ONLY 范围） */
   List<Long> findOrgIdsByRoleId(Long roleId);
 

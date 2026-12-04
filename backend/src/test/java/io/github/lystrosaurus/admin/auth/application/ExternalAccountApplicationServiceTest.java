@@ -64,8 +64,7 @@ class ExternalAccountApplicationServiceTest {
     when(tokenSessionPort.currentUserId()).thenReturn(CURRENT_USER_ID);
 
     BusinessException exception =
-        assertThrows(
-            BusinessException.class, () -> externalAccountApplicationService.getById(2L));
+        assertThrows(BusinessException.class, () -> externalAccountApplicationService.getById(2L));
     assertEquals(ErrorCode.EXTERNAL_ACCOUNT_NOT_FOUND.getCode(), exception.getCode());
   }
 

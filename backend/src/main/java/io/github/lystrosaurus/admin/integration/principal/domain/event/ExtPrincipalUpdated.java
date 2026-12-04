@@ -19,6 +19,9 @@ public record ExtPrincipalUpdated(
   /** 创建事件实例 */
   public static ExtPrincipalUpdated of(Long principalId) {
     return new ExtPrincipalUpdated(
-        principalId, UUID.randomUUID().toString(), LocalDateTime.now(), String.valueOf(principalId));
+        principalId,
+        UUID.randomUUID().toString(),
+        LocalDateTime.now(),
+        String.valueOf(principalId));
   }
 }

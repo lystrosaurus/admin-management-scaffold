@@ -71,8 +71,7 @@ public class FileRepositoryImpl implements FileRepository {
       return Optional.empty();
     }
     return Optional.ofNullable(
-            mapper.selectOne(
-                new LambdaQueryWrapper<SysFilePO>().eq(SysFilePO::getMd5, md5)))
+            mapper.selectOne(new LambdaQueryWrapper<SysFilePO>().eq(SysFilePO::getMd5, md5)))
         .map(converter::toDomain);
   }
 }

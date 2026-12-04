@@ -1,6 +1,7 @@
 package io.github.lystrosaurus.admin.audit.application.listener;
 
 import io.github.lystrosaurus.admin.audit.application.LoginLogApplicationService;
+import io.github.lystrosaurus.admin.auth.domain.event.LoginFailed;
 import io.github.lystrosaurus.admin.auth.domain.event.LoginSucceeded;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -17,5 +18,10 @@ public class LoginAuditListener {
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
   public void onLoginSucceeded(LoginSucceeded event) {
     loginLogApplicationService.recordLogin(event);
+  }
+
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+  public void onLoginFailed(LoginFailed event) {
+    loginLogApplicationService.recordLoginFailed(event);
   }
 }

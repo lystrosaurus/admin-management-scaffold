@@ -1,7 +1,5 @@
 package io.github.lystrosaurus.admin.system.permission.domain.acl;
 
-import java.util.List;
-
 /**
  * 权限摘要（跨上下文读模型）。
  *
@@ -14,4 +12,10 @@ import java.util.List;
  * @param action 操作类型
  */
 public record PermissionSummary(
-    Long id, String code, String name, String type, String module, String resource, String action) {}
+    Long id,
+    String code,
+    String name,
+    String type,
+    String module,
+    String resource,
+    String action) {}

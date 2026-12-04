@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.audit.adapter.response.OperationLogResponse;
+import io.github.lystrosaurus.admin.audit.application.vo.OperationLogResponse;
 import io.github.lystrosaurus.admin.audit.domain.acl.OperationLogRepository;
 import io.github.lystrosaurus.admin.audit.domain.model.OperationLog;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
@@ -35,8 +35,7 @@ class OperationLogApplicationServiceTest {
   @Test
   @DisplayName("应该成功记录操作日志")
   void should_record_operation_log() {
-    operationLogApplicationService.recordOperation(
-        1L, "CREATE", "User", 1L, "{}", "127.0.0.1");
+    operationLogApplicationService.recordOperation(1L, "CREATE", "User", 1L, "{}", "127.0.0.1");
 
     ArgumentCaptor<OperationLog> captor = ArgumentCaptor.forClass(OperationLog.class);
     verify(operationLogRepository).save(captor.capture());
@@ -53,21 +52,25 @@ class OperationLogApplicationServiceTest {
   @DisplayName("应该成功获取最近操作日志并解析用户名")
   void should_get_recent_operations() {
     OperationLog log =
-        OperationLog.restore(
-            1L,
-            1L,
-            "CREATE",
-            "User",
-            1L,
-            "{}",
-            "127.0.0.1",
-            LocalDateTime.now());
+        OperationLog.restore(1L, 1L, "CREATE", "User", 1L, "{}", "127.0.0.1", LocalDateTime.now());
     when(operationLogRepository.listByUserId(1L, 10)).thenReturn(List.of(log));
 
     User user =
         User.restore(
-            UserId.of(1L), "admin", null, null, null, null, null, null, UserStatus.ENABLED, 1,
-            null, null, null, 0);
+            UserId.of(1L),
+            "admin",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            UserStatus.ENABLED,
+            1,
+            null,
+            null,
+            null,
+            0);
     when(userRepository.findById(UserId.of(1L))).thenReturn(Optional.of(user));
 
     List<OperationLogResponse> result = operationLogApplicationService.getRecentOperations(1L, 10);

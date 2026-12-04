@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.system.user.application.assembler;
 
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserRoleResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserRoleResponse;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRoleInfo;
 import io.github.lystrosaurus.admin.system.user.domain.model.User;
 import java.util.List;

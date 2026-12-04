@@ -22,8 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * DashboardController 授权回归测试。
  *
- * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。
- * getStats 需 system:dashboard:view。
+ * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。 getStats 需
+ * system:dashboard:view。
  */
 @DisplayName("DashboardController 授权回归测试")
 class DashboardControllerAuthzTest extends BaseTest {
@@ -42,8 +42,12 @@ class DashboardControllerAuthzTest extends BaseTest {
     stpUtilMock.when(StpUtil::getTokenValue).thenReturn("mock-jwt-token");
     stpUtilMock.when(() -> StpUtil.checkPermission(anyString())).thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.checkRole(anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionOr(anyString(), anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionAnd(anyString(), anyString())).thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionOr(anyString(), anyString()))
+        .thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionAnd(anyString(), anyString()))
+        .thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.hasRole(anyString())).thenReturn(true);
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(true);
   }
@@ -71,7 +75,7 @@ class DashboardControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/dashboard/stats"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

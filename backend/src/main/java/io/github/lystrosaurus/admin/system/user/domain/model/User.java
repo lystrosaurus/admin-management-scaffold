@@ -69,7 +69,12 @@ public class User extends AggregateRoot<UserId> {
    * @return 新用户聚合
    */
   public static User register(
-      UserId id, String username, String passwordHash, String nickname, String phone, String email) {
+      UserId id,
+      String username,
+      String passwordHash,
+      String nickname,
+      String phone,
+      String email) {
     User user = new User(id);
     user.username = username;
     user.passwordHash = passwordHash;
@@ -137,19 +142,30 @@ public class User extends AggregateRoot<UserId> {
     return value != null && !value.isBlank();
   }
 
-  /** 修改密码（不递增 tokenVersion），登记 {@link UserPasswordChanged} 事件。 */
+  /** 修改密码：递增 tokenVersion 吊销既有会话，登记 {@link UserPasswordChanged} 事件。 */
   public void changePassword(String newPasswordHash) {
     this.passwordHash = newPasswordHash;
+    bumpTokenVersion();
     registerEvent(UserPasswordChanged.of(id.value()));
   }
 
-  /** 禁用用户；已禁用时幂等，不重复登记事件。 */
+  /** 禁用用户：递增 tokenVersion 吊销既有会话；已禁用时幂等，不重复登记事件。 */
   public void disable() {
     if (this.status == UserStatus.DISABLED) {
       return;
     }
     this.status = UserStatus.DISABLED;
+    bumpTokenVersion();
     registerEvent(UserDisabled.of(id.value()));
+  }
+
+  /** 吊销该用户全部既有会话（递增 tokenVersion），供权限/角色变更等场景强制重新登录。 */
+  public void revokeSessions() {
+    bumpTokenVersion();
+  }
+
+  private void bumpTokenVersion() {
+    this.tokenVersion = this.tokenVersion == null ? 1 : this.tokenVersion + 1;
   }
 
   /** 启用用户，登记 {@link UserEnabled} 事件。 */
@@ -186,9 +202,12 @@ public class User extends AggregateRoot<UserId> {
     this.lastLoginIp = ip;
   }
 
-  /** 迁移状态（管理端直接指定，含 LOCKED），登记 {@link UserUpdated} 事件。 */
+  /** 迁移状态（管理端直接指定，含 LOCKED）；非 ENABLED 状态递增 tokenVersion 吊销会话。 */
   public void changeStatus(UserStatus newStatus) {
     this.status = newStatus;
+    if (newStatus != UserStatus.ENABLED) {
+      bumpTokenVersion();
+    }
     registerEvent(UserUpdated.of(id.value()));
   }
 

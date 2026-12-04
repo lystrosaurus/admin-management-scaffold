@@ -4,13 +4,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.audit.adapter.request.LoginLogQueryRequest;
-import io.github.lystrosaurus.admin.audit.adapter.response.LoginLogResponse;
+import io.github.lystrosaurus.admin.audit.application.query.LoginLogQueryRequest;
+import io.github.lystrosaurus.admin.audit.application.vo.LoginLogResponse;
 import io.github.lystrosaurus.admin.audit.domain.acl.LoginLogRepository;
 import io.github.lystrosaurus.admin.audit.domain.model.LoginLog;
 import io.github.lystrosaurus.admin.auth.domain.event.LoginSucceeded;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
-import io.github.lystrosaurus.admin.shared.domain.acl.Page;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
 import io.github.lystrosaurus.admin.system.user.domain.model.User;
 import io.github.lystrosaurus.admin.system.user.domain.model.UserId;
@@ -61,15 +60,7 @@ class LoginLogApplicationServiceTest {
   void should_get_recent_login_logs() {
     LoginLog loginLog =
         LoginLog.restore(
-            1L,
-            1L,
-            "PASSWORD",
-            null,
-            "127.0.0.1",
-            "Chrome",
-            "SUCCESS",
-            null,
-            LocalDateTime.now());
+            1L, 1L, "PASSWORD", null, "127.0.0.1", "Chrome", "SUCCESS", null, LocalDateTime.now());
     when(loginLogRepository.listByUserId(1L, 10)).thenReturn(List.of(loginLog));
 
     User user = mock(User.class);

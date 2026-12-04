@@ -11,9 +11,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.lystrosaurus.admin.auth.adapter.request.LoginRequest;
+import io.github.lystrosaurus.admin.shared.adapter.web.util.ClientIpUtil;
+import io.github.lystrosaurus.admin.shared.annotation.RateLimit;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.shared.annotation.RateLimit;
 import java.lang.reflect.Method;
 import java.util.List;
 import org.aspectj.lang.JoinPoint;
@@ -38,7 +39,7 @@ class RateLimitAspectTest {
   @BeforeEach
   void setUp() {
     stringRedisTemplate = mock(StringRedisTemplate.class);
-    aspect = new RateLimitAspect(stringRedisTemplate);
+    aspect = new RateLimitAspect(stringRedisTemplate, new ClientIpUtil(""));
     ReflectionTestUtils.setField(aspect, "enabled", true);
 
     MockHttpServletRequest request = new MockHttpServletRequest();
@@ -63,9 +64,7 @@ class RateLimitAspectTest {
 
     verify(stringRedisTemplate)
         .execute(
-            any(RedisScript.class),
-            eq(List.of("ratelimit:auth:login:alice:127.0.0.1")),
-            eq("60"));
+            any(RedisScript.class), eq(List.of("ratelimit:auth:login:alice:127.0.0.1")), eq("60"));
   }
 
   @Test
@@ -122,11 +121,7 @@ class RateLimitAspectTest {
   /** 承载注解的方法签名样本。 */
   static class SampleController {
 
-    @RateLimit(
-        prefix = "auth:login",
-        key = "#request.username()",
-        limit = 5,
-        windowSeconds = 60)
+    @RateLimit(prefix = "auth:login", key = "#request.username()", limit = 5, windowSeconds = 60)
     public void login(LoginRequest request) {
       // 仅用于反射获取方法签名与注解
     }

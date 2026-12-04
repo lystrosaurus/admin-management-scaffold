@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.system.menu.application.assembler;
 
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.domain.model.Menu;
 import java.util.ArrayList;
 import java.util.List;

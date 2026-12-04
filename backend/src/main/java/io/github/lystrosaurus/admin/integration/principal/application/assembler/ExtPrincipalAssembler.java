@@ -1,7 +1,7 @@
 package io.github.lystrosaurus.admin.integration.principal.application.assembler;
 
-import io.github.lystrosaurus.admin.integration.principal.adapter.response.ExtPrincipalIdentifierResponse;
-import io.github.lystrosaurus.admin.integration.principal.adapter.response.ExtPrincipalResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalIdentifierResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.domain.model.ExtPrincipal;
 import java.util.List;
 import org.springframework.stereotype.Component;

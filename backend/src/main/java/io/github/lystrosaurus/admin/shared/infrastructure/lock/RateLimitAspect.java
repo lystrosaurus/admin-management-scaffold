@@ -1,9 +1,9 @@
 package io.github.lystrosaurus.admin.shared.infrastructure.lock;
 
+import io.github.lystrosaurus.admin.shared.adapter.web.util.ClientIpUtil;
+import io.github.lystrosaurus.admin.shared.annotation.RateLimit;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.shared.annotation.RateLimit;
-import io.github.lystrosaurus.admin.shared.adapter.web.util.ClientIpUtil;
 import java.lang.reflect.Method;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +29,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 /**
  * 接口限流切面。
  *
- * <p>对 {@link RateLimit} 标注的方法执行 Redis 原子计数（INCR + 首次 EXPIRE），超过阈值时抛出
- * {@link ErrorCode#SYSTEM_429}。Redis 不可用时 fail-open，仅记录告警并放行，避免限流组件本身导致接口 500。
+ * <p>对 {@link RateLimit} 标注的方法执行 Redis 原子计数（INCR + 首次 EXPIRE），超过阈值时抛出 {@link
+ * ErrorCode#SYSTEM_429}。Redis 不可用时 fail-open，仅记录告警并放行，避免限流组件本身导致接口 500。
  */
 @Slf4j
 @Aspect
@@ -53,6 +53,8 @@ public class RateLimitAspect {
   private final ExpressionParser expressionParser = new SpelExpressionParser();
 
   private final StringRedisTemplate stringRedisTemplate;
+
+  private final ClientIpUtil clientIpUtil;
 
   /** 限流开关，默认开启。 */
   @Value("${app.rate-limit.enabled:true}")
@@ -108,6 +110,6 @@ public class RateLimitAspect {
     if (attributes == null) {
       return "unknown";
     }
-    return ClientIpUtil.getClientIp(attributes.getRequest());
+    return clientIpUtil.getClientIp(attributes.getRequest());
   }
 }

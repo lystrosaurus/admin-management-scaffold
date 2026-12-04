@@ -4,14 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.file.adapter.response.FileResponse;
+import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
+import io.github.lystrosaurus.admin.file.application.vo.FileResponse;
 import io.github.lystrosaurus.admin.file.application.command.FileUploadCommand;
 import io.github.lystrosaurus.admin.file.domain.acl.FileRepository;
 import io.github.lystrosaurus.admin.file.domain.acl.FileStoragePort;
 import io.github.lystrosaurus.admin.file.domain.model.SysFile;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
+import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,6 +37,7 @@ class FileApplicationServiceTest {
 
   @Mock private FileRepository fileRepository;
   @Mock private FileStoragePort fileStoragePort;
+  @Mock private TokenSessionPort tokenSessionPort;
 
   @InjectMocks private FileApplicationService fileApplicationService;
 
@@ -64,8 +66,9 @@ class FileApplicationServiceTest {
             LocalDateTime.now(),
             LocalDateTime.now());
     when(fileRepository.save(any(SysFile.class))).thenReturn(saved);
+    when(tokenSessionPort.currentUserId()).thenReturn(1L);
 
-    FileResponse result = fileApplicationService.upload(command, "avatar", 1L);
+    FileResponse result = fileApplicationService.upload(command, "avatar");
 
     assertNotNull(result);
     assertEquals("hello.txt", result.originalName());
@@ -90,7 +93,7 @@ class FileApplicationServiceTest {
 
     BusinessException ex =
         assertThrows(
-            BusinessException.class, () -> fileApplicationService.upload(command, "avatar", 1L));
+            BusinessException.class, () -> fileApplicationService.upload(command, "avatar"));
     assertEquals(ErrorCode.FILE_UPLOAD_FAILED.getCode(), ex.getCode());
     verify(fileRepository, never()).save(any(SysFile.class));
   }
@@ -104,8 +107,22 @@ class FileApplicationServiceTest {
 
     BusinessException ex =
         assertThrows(
-            BusinessException.class, () -> fileApplicationService.upload(command, "avatar", 1L));
+            BusinessException.class, () -> fileApplicationService.upload(command, "avatar"));
     assertEquals(ErrorCode.FILE_UPLOAD_FAILED.getCode(), ex.getCode());
+    verify(fileRepository, never()).save(any(SysFile.class));
+  }
+
+  @Test
+  @DisplayName("扩展名不在白名单内应拒绝上传")
+  void should_reject_unsupported_extension() throws IOException {
+    FileUploadCommand command =
+        new FileUploadCommand("payload.sh", "application/x-sh", 5, content("hello"));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class, () -> fileApplicationService.upload(command, "avatar"));
+    assertEquals(ErrorCode.FILE_TYPE_NOT_SUPPORTED.getCode(), ex.getCode());
+    verify(fileStoragePort, never()).write(anyString(), any());
     verify(fileRepository, never()).save(any(SysFile.class));
   }
 
@@ -161,18 +178,7 @@ class FileApplicationServiceTest {
   void should_list_files() {
     SysFile file =
         new SysFile(
-            1L,
-            "a.txt",
-            "s.txt",
-            "s.txt",
-            "txt",
-            null,
-            1L,
-            null,
-            1L,
-            "default",
-            "NORMAL",
-            null,
+            1L, "a.txt", "s.txt", "s.txt", "txt", null, 1L, null, 1L, "default", "NORMAL", null,
             null);
     when(fileRepository.findPage(eq("a"), isNull(), any()))
         .thenReturn(new Page<>(List.of(file), 1, 1, 10));

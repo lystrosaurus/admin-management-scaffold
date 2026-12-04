@@ -3,6 +3,8 @@ package io.github.lystrosaurus.admin.system.user.infrastructure.query;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
+import io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper;
+import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryPort;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserQueryRepository;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRoleInfo;
@@ -12,6 +14,7 @@ import io.github.lystrosaurus.admin.system.user.infrastructure.converter.UserPoC
 import io.github.lystrosaurus.admin.system.user.infrastructure.persistence.mapper.UserMpMapper;
 import io.github.lystrosaurus.admin.system.user.infrastructure.persistence.po.UserPO;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
@@ -24,6 +27,8 @@ public class UserQueryRepositoryImpl implements UserQueryRepository {
   private final UserMpMapper userMpMapper;
   private final RoleQueryPort roleQueryPort;
   private final UserPoConverter converter;
+  private final DataScopeHelper dataScopeHelper;
+  private final EmployeeQueryPort employeeQueryPort;
 
   @Override
   public Page<User> findPage(String username, String status, PageQuery pageQuery) {
@@ -75,7 +80,31 @@ public class UserQueryRepositoryImpl implements UserQueryRepository {
       wrapper.eq(UserPO::getStatus, status);
     }
 
+    applyDataScope(wrapper);
+
     wrapper.orderByDesc(UserPO::getCreatedAt);
     return wrapper;
+  }
+
+  /**
+   * 数据权限：非 ALL 范围时，仅展示绑定到可访问组织内员工的账号。
+   *
+   * <p>用户表无组织字段，经 employee.primary_org_id 间接收敛；无可访问组织或组织内无员工时返回空集（deny）。
+   */
+  private void applyDataScope(LambdaQueryWrapper<UserPO> wrapper) {
+    Set<Long> orgIds = dataScopeHelper.getAccessibleOrgIds();
+    if (orgIds == null) {
+      return;
+    }
+    if (orgIds.isEmpty()) {
+      wrapper.apply("1 = 0");
+      return;
+    }
+    List<Long> employeeIds = employeeQueryPort.findIdsByOrgIds(orgIds);
+    if (employeeIds.isEmpty()) {
+      wrapper.apply("1 = 0");
+      return;
+    }
+    wrapper.in(UserPO::getEmployeeId, employeeIds);
   }
 }

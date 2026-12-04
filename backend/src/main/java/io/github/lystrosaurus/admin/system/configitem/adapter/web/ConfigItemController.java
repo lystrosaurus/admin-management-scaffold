@@ -2,13 +2,16 @@ package io.github.lystrosaurus.admin.system.configitem.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.system.configitem.adapter.request.ConfigItemCreateRequest;
 import io.github.lystrosaurus.admin.system.configitem.adapter.request.ConfigItemUpdateRequest;
-import io.github.lystrosaurus.admin.system.configitem.adapter.response.ConfigItemResponse;
+import io.github.lystrosaurus.admin.system.configitem.application.vo.ConfigItemResponse;
 import io.github.lystrosaurus.admin.system.configitem.application.ConfigItemApplicationService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>提供系统配置项管理相关接口
  */
+@Validated
 @RestController
 @RequestMapping("/app/system/config-item")
 @RequiredArgsConstructor
@@ -39,8 +43,8 @@ public class ConfigItemController {
   @RequiresPermission("config:view")
   @GetMapping
   public ApiResponse<PageResult<ConfigItemResponse>> list(
-      @RequestParam(defaultValue = "1") int page,
-      @RequestParam(defaultValue = "10") int size,
+      @RequestParam(defaultValue = "1") @Min(1) int page,
+      @RequestParam(defaultValue = "10") @Min(1) @Max(200) int size,
       @RequestParam(required = false) String configKey) {
     PageResult<ConfigItemResponse> result =
         configItemApplicationService.list(configKey, page, size);
@@ -84,7 +88,7 @@ public class ConfigItemController {
   @RequiresPermission("config:manage")
   @PutMapping("/{id}")
   public ApiResponse<ConfigItemResponse> update(
-      @PathVariable Long id, @RequestBody ConfigItemUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid ConfigItemUpdateRequest request) {
     ConfigItemResponse response = configItemApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }

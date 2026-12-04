@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.dashboard.adapter.response.DashboardResponse;
+import io.github.lystrosaurus.admin.dashboard.application.vo.DashboardResponse;
 import io.github.lystrosaurus.admin.dashboard.application.DashboardApplicationService;
 import io.github.lystrosaurus.admin.test.SaTokenTest;
 import org.junit.jupiter.api.DisplayName;

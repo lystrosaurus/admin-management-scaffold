@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.application.assembler.MenuAssembler;
 import io.github.lystrosaurus.admin.system.menu.application.command.MenuCreateCommand;
 import io.github.lystrosaurus.admin.system.menu.application.command.MenuUpdateCommand;
@@ -64,8 +64,8 @@ class MenuApplicationServiceTest {
             1L, 0L, "系统管理", "/system", "System", "setting", 1, (byte) 1, null, (byte) 1, (byte) 1,
             null);
     createCommand =
-        new MenuCreateCommand(null, "系统管理", "/system", "System", "setting", 1, (byte) 1, null,
-            (byte) 1);
+        new MenuCreateCommand(
+            null, "系统管理", "/system", "System", "setting", 1, (byte) 1, null, (byte) 1);
   }
 
   @Test
@@ -85,8 +85,16 @@ class MenuApplicationServiceTest {
   @DisplayName("创建子菜单时父菜单存在应该成功")
   void should_create_child_menu_when_parent_exists() {
     MenuCreateCommand childCommand =
-        new MenuCreateCommand(2L, "用户管理", "/system/user", "SystemUser", "user", 1, (byte) 1,
-            "system:user:view", (byte) 1);
+        new MenuCreateCommand(
+            2L,
+            "用户管理",
+            "/system/user",
+            "SystemUser",
+            "user",
+            1,
+            (byte) 1,
+            "system:user:view",
+            (byte) 1);
     when(menuRepository.existsById(MenuId.of(2L))).thenReturn(true);
     when(idGenerator.nextId()).thenReturn(3L);
     when(assembler.toResponse(any(Menu.class))).thenReturn(menuResponse);
@@ -102,13 +110,20 @@ class MenuApplicationServiceTest {
   @DisplayName("创建子菜单时父菜单不存在应该抛出异常")
   void should_throw_exception_when_create_child_with_missing_parent() {
     MenuCreateCommand childCommand =
-        new MenuCreateCommand(999L, "用户管理", "/system/user", "SystemUser", "user", 1, (byte) 1,
-            "system:user:view", (byte) 1);
+        new MenuCreateCommand(
+            999L,
+            "用户管理",
+            "/system/user",
+            "SystemUser",
+            "user",
+            1,
+            (byte) 1,
+            "system:user:view",
+            (byte) 1);
     when(menuRepository.existsById(MenuId.of(999L))).thenReturn(false);
 
     DomainException exception =
-        assertThrows(
-            DomainException.class, () -> menuApplicationService.create(childCommand));
+        assertThrows(DomainException.class, () -> menuApplicationService.create(childCommand));
 
     assertEquals(MenuErrorCode.MENU_NOT_FOUND.code(), exception.code());
     verify(menuRepository, never()).save(any());

@@ -1,14 +1,15 @@
 package io.github.lystrosaurus.admin.auth.application;
 
-import io.github.lystrosaurus.admin.auth.adapter.response.LoginResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.auth.application.command.LoginCommand;
 import io.github.lystrosaurus.admin.auth.domain.acl.ClientRequestInfoPort;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
+import io.github.lystrosaurus.admin.auth.domain.event.LoginFailed;
 import io.github.lystrosaurus.admin.auth.domain.event.LoginSucceeded;
+import io.github.lystrosaurus.admin.shared.domain.acl.DomainEventPublisher;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.shared.domain.acl.DomainEventPublisher;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
 import io.github.lystrosaurus.admin.system.user.domain.model.User;
 import io.github.lystrosaurus.admin.system.user.domain.model.UserId;
@@ -57,54 +58,111 @@ public class AuthApplicationService {
   /** 用户登录 */
   public LoginResponse login(LoginCommand command) {
     // 1. 查找用户
-    User user =
-        userRepository
-            .findByUsername(command.username())
-            .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-
-    // 2. 检查用户状态
-    if (user.status() == UserStatus.DISABLED) {
-      throw new BusinessException(ErrorCode.USER_ACCOUNT_DISABLED);
-    }
-    if (user.status() == UserStatus.LOCKED) {
-      throw new BusinessException(ErrorCode.USER_ACCOUNT_DISABLED);
+    User user = userRepository.findByUsername(command.username()).orElse(null);
+    if (user == null) {
+      publishLoginFailed(null, ErrorCode.USER_NOT_FOUND.getCode());
+      throw new BusinessException(ErrorCode.USER_NOT_FOUND);
     }
 
-    // 3. 验证密码
-    if (!passwordEncoder.matches(command.password(), user.passwordHash())) {
-      throw new BusinessException(ErrorCode.USER_INVALID_PASSWORD);
+    try {
+      // 2. 检查用户状态
+      assertLoginable(user);
+
+      // 3. 验证密码
+      if (!passwordEncoder.matches(command.password(), user.passwordHash())) {
+        throw new BusinessException(ErrorCode.USER_INVALID_PASSWORD);
+      }
+    } catch (BusinessException e) {
+      // 登录失败同样落审计；错误码粒度保持不变
+      publishLoginFailed(user.id().value(), e.getCode());
+      throw e;
     }
 
-    // 4. 登录
-    tokenSessionPort.login(user.id().value());
+    // 4. 建立会话并返回登录响应
+    String token = establishSession(user, "PASSWORD", null);
+    return new LoginResponse(token, toUserResponse(user));
+  }
 
-    // 5. 将 tokenVersion 写入 Redis，支持后续校验和强制下线
-    if (redisTemplate != null) {
-      String redisKey = TOKEN_VERSION_KEY_PREFIX + user.id().value();
-      redisTemplate.opsForValue().set(redisKey, user.tokenVersion(), 2, TimeUnit.HOURS);
-    }
-
-    // 5.1 发布登录成功事件（审计上下文监听落库）
+  /** 发布登录失败事件（供审计监听落库，不记录密码等敏感信息） */
+  private void publishLoginFailed(Long userId, int errorCode) {
     domainEventPublisher.publish(
-        new LoginSucceeded(
-            user.id().value(),
+        new LoginFailed(
+            userId,
             "PASSWORD",
             null,
             clientRequestInfoPort.clientIp(),
             clientRequestInfoPort.userAgent(),
+            String.valueOf(errorCode),
+            LocalDateTime.now()));
+  }
+
+  /**
+   * 三方登录（已绑定账号）建立会话。
+   *
+   * <p>不校验密码，但用户状态、tokenVersion 写入、审计事件与最后登录时间更新与密码登录一致。
+   *
+   * @param userId 用户ID
+   * @param providerCode 认证源编码
+   * @return JWT Token
+   */
+  public String loginByOAuth(Long userId, String providerCode) {
+    User user =
+        userRepository
+            .findById(UserId.of(userId))
+            .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+    assertLoginable(user);
+    return establishSession(user, "OAUTH", providerCode);
+  }
+
+  /** 校验账号可登录（未禁用/锁定） */
+  private void assertLoginable(User user) {
+    if (user.status() == UserStatus.DISABLED || user.status() == UserStatus.LOCKED) {
+      throw new BusinessException(ErrorCode.USER_ACCOUNT_DISABLED);
+    }
+  }
+
+  /**
+   * 建立登录会话：登录、写入 tokenVersion、发布审计事件、更新最后登录信息。
+   *
+   * @param user 已通过认证的用户
+   * @param authType 认证方式（PASSWORD / OAUTH）
+   * @param providerCode 认证源编码（OAuth 时非空）
+   * @return JWT Token
+   */
+  private String establishSession(User user, String authType, String providerCode) {
+    // 1. 登录
+    tokenSessionPort.login(user.id().value());
+
+    // 2. 将 tokenVersion 写入 Redis，支持后续校验和强制下线
+    writeTokenVersion(user.id().value(), user.tokenVersion());
+
+    // 3. 发布登录成功事件（审计上下文监听落库）
+    domainEventPublisher.publish(
+        new LoginSucceeded(
+            user.id().value(),
+            authType,
+            providerCode,
+            clientRequestInfoPort.clientIp(),
+            clientRequestInfoPort.userAgent(),
             LocalDateTime.now()));
 
-    // 6. 获取 JWT Token
+    // 4. 获取 JWT Token
     String token = tokenSessionPort.currentToken();
 
-    // 7. 更新最后登录时间和IP
+    // 5. 更新最后登录时间和IP
     user.recordLogin(LocalDateTime.now(), clientRequestInfoPort.clientIp());
     userRepository.save(user);
 
-    // 8. 返回登录响应
-    UserResponse userResponse = toUserResponse(user);
+    return token;
+  }
 
-    return new LoginResponse(token, userResponse);
+  /** 写入 tokenVersion 缓存（有效期与 token 一致） */
+  private void writeTokenVersion(Long userId, Integer tokenVersion) {
+    if (redisTemplate != null) {
+      redisTemplate
+          .opsForValue()
+          .set(TOKEN_VERSION_KEY_PREFIX + userId, tokenVersion, 2, TimeUnit.HOURS);
+    }
   }
 
   /** 用户登出 */

@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import cn.dev33.satoken.stp.StpUtil;
 import io.github.lystrosaurus.admin.BaseTest;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.integration.identitylink.application.IdentityLinkCandidateApplicationService;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,8 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
  * IntegrationLinkCandidateController 授权回归测试。
  *
  * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。
- * listPending/listByPrincipalId 需 integration:link:view(18)；confirm/reject 需 integration:link:manage。
- * confirm/reject 内部调用 StpUtil.getLoginIdAsString()，已在 setUp 中 mock。
+ * listPending/listByPrincipalId 需 integration:link:view(18)；confirm/reject 需
+ * integration:link:manage。 confirm/reject 内部调用 StpUtil.getLoginIdAsString()，已在 setUp 中 mock。
  */
 @DisplayName("IntegrationLinkCandidateController 授权回归测试")
 class IntegrationLinkCandidateControllerAuthzTest extends BaseTest {
@@ -45,8 +45,12 @@ class IntegrationLinkCandidateControllerAuthzTest extends BaseTest {
     stpUtilMock.when(StpUtil::getTokenValue).thenReturn("mock-jwt-token");
     stpUtilMock.when(() -> StpUtil.checkPermission(anyString())).thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.checkRole(anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionOr(anyString(), anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionAnd(anyString(), anyString())).thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionOr(anyString(), anyString()))
+        .thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionAnd(anyString(), anyString()))
+        .thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.hasRole(anyString())).thenReturn(true);
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(true);
   }
@@ -74,7 +78,7 @@ class IntegrationLinkCandidateControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/integration/link-candidates/pending"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -93,7 +97,7 @@ class IntegrationLinkCandidateControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/integration/link-candidates/by-principal/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -113,7 +117,7 @@ class IntegrationLinkCandidateControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(post("/app/integration/link-candidates/1/confirm"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -132,7 +136,7 @@ class IntegrationLinkCandidateControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(post("/app/integration/link-candidates/1/reject"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

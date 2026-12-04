@@ -9,8 +9,8 @@ import org.apache.ibatis.annotations.Select;
 /**
  * 角色-组织关联 Mapper。
  *
- * <p>sys_role_org 为无审计列的轻量关联表，且 {@link RoleOrgPO} 不携带 {@code @TableName}，故不继承
- * MyBatis-Plus {@code BaseMapper}，改用显式 SQL 映射。
+ * <p>sys_role_org 为无审计列的轻量关联表，且 {@link RoleOrgPO} 不携带 {@code @TableName}，故不继承 MyBatis-Plus {@code
+ * BaseMapper}，改用显式 SQL 映射。
  */
 @Mapper
 public interface RoleOrgMpMapper {

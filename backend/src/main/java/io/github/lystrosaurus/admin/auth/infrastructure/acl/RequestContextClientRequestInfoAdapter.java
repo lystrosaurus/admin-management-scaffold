@@ -10,13 +10,19 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Component
 public class RequestContextClientRequestInfoAdapter implements ClientRequestInfoPort {
 
+  private final ClientIpUtil clientIpUtil;
+
+  public RequestContextClientRequestInfoAdapter(ClientIpUtil clientIpUtil) {
+    this.clientIpUtil = clientIpUtil;
+  }
+
   @Override
   public String clientIp() {
     ServletRequestAttributes attrs = currentAttributes();
     if (attrs == null) {
       return "unknown";
     }
-    return ClientIpUtil.getClientIp(attrs.getRequest());
+    return clientIpUtil.getClientIp(attrs.getRequest());
   }
 
   @Override

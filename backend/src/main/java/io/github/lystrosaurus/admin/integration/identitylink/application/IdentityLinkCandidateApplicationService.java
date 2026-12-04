@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.integration.identitylink.application;
 
-import io.github.lystrosaurus.admin.integration.identitylink.adapter.response.IdentityLinkCandidateResponse;
+import io.github.lystrosaurus.admin.integration.identitylink.application.vo.IdentityLinkCandidateResponse;
 import io.github.lystrosaurus.admin.integration.identitylink.application.assembler.IdentityLinkCandidateAssembler;
 import io.github.lystrosaurus.admin.integration.identitylink.application.command.IdentityLinkCandidateCreateCommand;
 import io.github.lystrosaurus.admin.integration.identitylink.domain.acl.IdentityLinkCandidateRepository;
@@ -37,8 +37,7 @@ public class IdentityLinkCandidateApplicationService {
             command.score(),
             command.reason());
     candidateRepository.save(candidate);
-    return assembler.toResponse(
-        candidateRepository.findById(candidate.id()).orElse(candidate));
+    return assembler.toResponse(candidateRepository.findById(candidate.id()).orElse(candidate));
   }
 
   /** 确认候选：更新候选状态并把外部主体标记为人工关联 */
@@ -75,7 +74,6 @@ public class IdentityLinkCandidateApplicationService {
   private IdentityLinkCandidate findOrThrow(Long id) {
     return candidateRepository
         .findById(IdentityLinkCandidateId.of(id))
-        .orElseThrow(
-            () -> new DomainException(IdentityLinkCandidateErrorCode.CANDIDATE_NOT_FOUND));
+        .orElseThrow(() -> new DomainException(IdentityLinkCandidateErrorCode.CANDIDATE_NOT_FOUND));
   }
 }

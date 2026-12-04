@@ -29,8 +29,7 @@ class AuthProviderApplicationServiceTest {
 
   @BeforeEach
   void setUp() {
-    testProvider =
-        new AuthProvider(1L, "LARK", "飞书", null, null, null, null, 1, null, null, null);
+    testProvider = new AuthProvider(1L, "LARK", "飞书", null, null, null, null, 1, null, null, null);
   }
 
   @Test
@@ -50,8 +49,7 @@ class AuthProviderApplicationServiceTest {
 
     BusinessException exception =
         assertThrows(
-            BusinessException.class,
-            () -> authProviderApplicationService.getByCode("UNKNOWN"));
+            BusinessException.class, () -> authProviderApplicationService.getByCode("UNKNOWN"));
     assertEquals(ErrorCode.AUTH_PROVIDER_NOT_FOUND.getCode(), exception.getCode());
   }
 }

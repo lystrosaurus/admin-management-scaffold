@@ -20,6 +20,10 @@ public record ExtSourceCreated(
   /** 创建事件实例 */
   public static ExtSourceCreated of(Long sourceId, String code) {
     return new ExtSourceCreated(
-        sourceId, code, UUID.randomUUID().toString(), LocalDateTime.now(), String.valueOf(sourceId));
+        sourceId,
+        code,
+        UUID.randomUUID().toString(),
+        LocalDateTime.now(),
+        String.valueOf(sourceId));
   }
 }

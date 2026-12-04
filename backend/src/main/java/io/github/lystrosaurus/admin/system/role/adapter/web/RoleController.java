@@ -4,12 +4,14 @@ import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.system.role.adapter.request.RoleCreateRequest;
 import io.github.lystrosaurus.admin.system.role.adapter.request.RoleUpdateRequest;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleDetailResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleDetailResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleResponse;
 import io.github.lystrosaurus.admin.system.role.application.RoleApplicationService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>提供角色管理相关接口
  */
+@Validated
 @RestController
 @RequestMapping("/app/roles")
 @RequiredArgsConstructor
@@ -67,7 +70,7 @@ public class RoleController {
   @RequiresPermission("system:role:update")
   @PutMapping("/{id}")
   public ApiResponse<RoleResponse> update(
-      @PathVariable Long id, @RequestBody RoleUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid RoleUpdateRequest request) {
     RoleResponse response = roleApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }
@@ -107,7 +110,8 @@ public class RoleController {
   @RequiresPermission("system:role:assign-permission")
   @PostMapping("/{id}/permissions")
   public ApiResponse<Void> assignPermissions(
-      @PathVariable("id") Long roleId, @RequestBody List<Long> permissionIds) {
+      @PathVariable("id") Long roleId,
+      @RequestBody @NotEmpty(message = "权限ID列表不能为空") @Valid List<Long> permissionIds) {
     roleApplicationService.assignPermissions(roleId, permissionIds);
     return ApiResponse.success();
   }
@@ -122,7 +126,8 @@ public class RoleController {
   @RequiresPermission("system:role:assign-menu")
   @PostMapping("/{id}/menus")
   public ApiResponse<Void> assignMenus(
-      @PathVariable("id") Long roleId, @RequestBody List<Long> menuIds) {
+      @PathVariable("id") Long roleId,
+      @RequestBody @NotEmpty(message = "菜单ID列表不能为空") @Valid List<Long> menuIds) {
     roleApplicationService.assignMenus(roleId, menuIds);
     return ApiResponse.success();
   }

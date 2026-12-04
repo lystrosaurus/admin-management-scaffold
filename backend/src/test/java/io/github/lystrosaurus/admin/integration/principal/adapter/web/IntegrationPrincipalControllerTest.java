@@ -14,8 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import io.github.lystrosaurus.admin.integration.principal.adapter.request.ExtPrincipalCreateRequest;
 import io.github.lystrosaurus.admin.integration.principal.adapter.request.ExtPrincipalUpdateRequest;
-import io.github.lystrosaurus.admin.integration.principal.adapter.response.ExtPrincipalIdentifierResponse;
-import io.github.lystrosaurus.admin.integration.principal.adapter.response.ExtPrincipalResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalIdentifierResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.application.ExtPrincipalApplicationService;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalCreateCommand;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalUpdateCommand;
@@ -79,7 +79,8 @@ class IntegrationPrincipalControllerTest extends SaTokenTest {
             "ou_abc123",
             "张三",
             "{\"name\":\"张三\"}",
-            List.of(new ExtPrincipalCreateRequest.IdentifierItem("FEISHU_OPEN_ID", "ou_abc123", true)));
+            List.of(
+                new ExtPrincipalCreateRequest.IdentifierItem("FEISHU_OPEN_ID", "ou_abc123", true)));
     when(extPrincipalApplicationService.create(any(ExtPrincipalCreateCommand.class)))
         .thenReturn(extPrincipalResponse);
 

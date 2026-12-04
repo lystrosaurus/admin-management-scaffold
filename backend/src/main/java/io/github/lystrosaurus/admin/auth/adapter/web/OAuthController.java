@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.auth.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.adapter.request.OAuthCallbackRequest;
-import io.github.lystrosaurus.admin.auth.adapter.response.OAuthAuthorizeResponse;
-import io.github.lystrosaurus.admin.auth.adapter.response.OAuthLoginResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.OAuthAuthorizeResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.OAuthLoginResponse;
 import io.github.lystrosaurus.admin.auth.application.OAuthApplicationService;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.shared.annotation.RateLimit;
@@ -24,15 +24,18 @@ public class OAuthController {
   /**
    * 发起 OAuth 授权
    *
-   * @param provider 认证源编码
-   * @param redirectBase 前端实际访问源
+   * @param provider 认证源编码（LARK / WECOM / WECHAT）
+   * @param redirectBase 前端实际访问源（必须命中白名单）
+   * @param purpose 用途：login（默认）/ bind
    * @return 授权 URL 和 state
    */
   @GetMapping("/{provider}/authorize")
   public ApiResponse<OAuthAuthorizeResponse> authorize(
       @PathVariable String provider,
-      @RequestParam(required = false) String redirectBase) {
-    OAuthAuthorizeResponse result = oauthApplicationService.authorize(provider, redirectBase);
+      @RequestParam(required = false) String redirectBase,
+      @RequestParam(required = false) String purpose) {
+    OAuthAuthorizeResponse result =
+        oauthApplicationService.authorize(provider, redirectBase, purpose);
     return ApiResponse.success(result);
   }
 

@@ -1,13 +1,14 @@
 package io.github.lystrosaurus.admin.system.user.application;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.annotation.AggregateLock;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
+import io.github.lystrosaurus.admin.shared.domain.acl.OperationAuditPort;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.assembler.UserAssembler;
 import io.github.lystrosaurus.admin.system.user.application.command.BindEmployeeCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
@@ -40,6 +41,7 @@ public class UserApplicationService {
   private final IdGenerator idGenerator;
   private final PasswordEncoder passwordEncoder;
   private final UserAssembler userAssembler;
+  private final OperationAuditPort operationAuditPort;
 
   /** 创建用户 */
   @Transactional(rollbackFor = Exception.class)
@@ -81,6 +83,7 @@ public class UserApplicationService {
   @Transactional(rollbackFor = Exception.class)
   public void deleteById(Long id) {
     userRepository.deleteById(UserId.of(id));
+    operationAuditPort.record("USER_DELETE", "USER", id, null);
   }
 
   /** 查询用户详情（含角色） */
@@ -94,7 +97,8 @@ public class UserApplicationService {
   public PageResult<UserResponse> findPage(UserQuery query, int page, int size) {
     Page<User> result =
         userQueryRepository.findPage(query.username(), query.status(), PageQuery.of(page, size));
-    List<UserResponse> responses = result.records().stream().map(userAssembler::toResponse).toList();
+    List<UserResponse> responses =
+        result.records().stream().map(userAssembler::toResponse).toList();
     return new PageResult<>(responses, result.total(), result.pageNum(), result.pageSize());
   }
 

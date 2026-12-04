@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.auth.application;
 
-import io.github.lystrosaurus.admin.auth.adapter.response.AuthProviderResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.AuthProviderResponse;
 import io.github.lystrosaurus.admin.auth.application.command.AuthProviderCreateCommand;
 import io.github.lystrosaurus.admin.auth.application.command.AuthProviderUpdateCommand;
 import io.github.lystrosaurus.admin.auth.domain.acl.AuthProviderRepository;

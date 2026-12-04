@@ -42,7 +42,8 @@ public class OrgUnitQueryPortImpl implements OrgUnitQueryPort {
         allOrgUnits.stream()
             .collect(
                 Collectors.groupingBy(
-                    OrgUnitPO::getParentId, Collectors.mapping(OrgUnitPO::getId, Collectors.toList())));
+                    OrgUnitPO::getParentId,
+                    Collectors.mapping(OrgUnitPO::getId, Collectors.toList())));
 
     Set<Long> descendantIds = new HashSet<>();
     collectDescendantIds(parentChildMap, orgId, descendantIds);

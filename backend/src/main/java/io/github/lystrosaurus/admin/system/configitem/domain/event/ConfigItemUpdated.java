@@ -19,6 +19,9 @@ public record ConfigItemUpdated(
   /** 创建事件实例 */
   public static ConfigItemUpdated of(Long configItemId) {
     return new ConfigItemUpdated(
-        configItemId, UUID.randomUUID().toString(), LocalDateTime.now(), String.valueOf(configItemId));
+        configItemId,
+        UUID.randomUUID().toString(),
+        LocalDateTime.now(),
+        String.valueOf(configItemId));
   }
 }

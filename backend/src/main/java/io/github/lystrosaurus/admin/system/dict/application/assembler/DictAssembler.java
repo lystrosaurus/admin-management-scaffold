@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.system.dict.application.assembler;
 
-import io.github.lystrosaurus.admin.system.dict.adapter.response.DictResponse;
+import io.github.lystrosaurus.admin.system.dict.application.vo.DictResponse;
 import io.github.lystrosaurus.admin.system.dict.domain.model.Dict;
 import org.springframework.stereotype.Component;
 

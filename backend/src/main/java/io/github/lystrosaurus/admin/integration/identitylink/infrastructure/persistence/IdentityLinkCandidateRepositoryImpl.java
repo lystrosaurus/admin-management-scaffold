@@ -16,7 +16,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class IdentityLinkCandidateRepositoryImpl
     extends GenericRepositoryImpl<
-        IdentityLinkCandidate, IdentityLinkCandidateId, IdentityLinkCandidatePO,
+        IdentityLinkCandidate,
+        IdentityLinkCandidateId,
+        IdentityLinkCandidatePO,
         IdentityLinkCandidateMpMapper>
     implements IdentityLinkCandidateRepository {
 

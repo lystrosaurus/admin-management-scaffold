@@ -5,9 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.audit.adapter.response.LoginLogResponse;
-import io.github.lystrosaurus.admin.auth.adapter.response.ExternalAccountResponse;
-import io.github.lystrosaurus.admin.auth.adapter.response.SecurityProfileResponse;
+import io.github.lystrosaurus.admin.audit.application.vo.LoginLogResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.SecurityProfileResponse;
 import io.github.lystrosaurus.admin.auth.application.ProfileApplicationService;
 import io.github.lystrosaurus.admin.test.SaTokenTest;
 import java.time.LocalDateTime;

@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.system.configitem.application.assembler;
 
-import io.github.lystrosaurus.admin.system.configitem.adapter.response.ConfigItemResponse;
+import io.github.lystrosaurus.admin.system.configitem.application.vo.ConfigItemResponse;
 import io.github.lystrosaurus.admin.system.configitem.domain.model.ConfigItem;
 import org.springframework.stereotype.Component;
 

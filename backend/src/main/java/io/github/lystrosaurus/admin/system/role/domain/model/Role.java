@@ -51,7 +51,11 @@ public class Role extends AggregateRoot<RoleId> {
    * @return 新角色聚合
    */
   public static Role create(
-      RoleId id, String code, String name, String description, Integer sortOrder,
+      RoleId id,
+      String code,
+      String name,
+      String description,
+      Integer sortOrder,
       String dataScopeType) {
     Role role = new Role(id);
     role.code = code;

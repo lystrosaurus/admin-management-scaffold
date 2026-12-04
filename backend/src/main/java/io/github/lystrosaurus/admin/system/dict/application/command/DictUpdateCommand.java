@@ -11,4 +11,9 @@ package io.github.lystrosaurus.admin.system.dict.application.command;
  * @param remark 备注
  */
 public record DictUpdateCommand(
-    String dictType, String dictLabel, String dictValue, Integer sortOrder, String status, String remark) {}
+    String dictType,
+    String dictLabel,
+    String dictValue,
+    Integer sortOrder,
+    String status,
+    String remark) {}

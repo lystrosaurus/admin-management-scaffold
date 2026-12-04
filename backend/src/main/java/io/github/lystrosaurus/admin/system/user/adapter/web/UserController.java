@@ -2,18 +2,21 @@ package io.github.lystrosaurus.admin.system.user.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
 import io.github.lystrosaurus.admin.system.user.adapter.request.ChangePasswordRequest;
 import io.github.lystrosaurus.admin.system.user.adapter.request.EmployeeBindRequest;
 import io.github.lystrosaurus.admin.system.user.adapter.request.UserCreateRequest;
 import io.github.lystrosaurus.admin.system.user.adapter.request.UserUpdateRequest;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.UserApplicationService;
 import io.github.lystrosaurus.admin.system.user.application.command.UserQuery;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>提供用户管理相关接口
  */
+@Validated
 @RestController
 @RequestMapping("/app/users")
 @RequiredArgsConstructor
@@ -73,7 +77,7 @@ public class UserController {
   @RequiresPermission("system:user:update")
   @PutMapping("/{id}")
   public ApiResponse<UserResponse> update(
-      @PathVariable Long id, @RequestBody UserUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid UserUpdateRequest request) {
     UserResponse response = userApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }
@@ -104,8 +108,8 @@ public class UserController {
   @RequiresPermission("system:user:view")
   @GetMapping
   public ApiResponse<PageResult<UserResponse>> findPage(
-      @RequestParam(defaultValue = "1") int page,
-      @RequestParam(defaultValue = "10") int size,
+      @RequestParam(defaultValue = "1") @Min(1) int page,
+      @RequestParam(defaultValue = "10") @Min(1) @Max(200) int size,
       @RequestParam(required = false) String username,
       @RequestParam(required = false) String status,
       @RequestParam(required = false) String keyword) {

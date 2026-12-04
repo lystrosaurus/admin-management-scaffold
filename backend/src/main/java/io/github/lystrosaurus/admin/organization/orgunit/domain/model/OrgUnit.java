@@ -46,8 +46,7 @@ public class OrgUnit extends AggregateRoot<OrgUnitId> {
   }
 
   /**
-   * 创建新组织单元：来源默认 MANUAL，状态默认 ENABLED，排序号默认 0，并登记 {@link OrgUnitCreated}
-   * 事件。
+   * 创建新组织单元：来源默认 MANUAL，状态默认 ENABLED，排序号默认 0，并登记 {@link OrgUnitCreated} 事件。
    *
    * @param id 由应用层通过 IdGenerator 预生成的标识
    * @param parentId 父节点ID

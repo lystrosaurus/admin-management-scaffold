@@ -1,9 +1,9 @@
 package io.github.lystrosaurus.admin.dashboard.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
-import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
-import io.github.lystrosaurus.admin.dashboard.adapter.response.DashboardResponse;
+import io.github.lystrosaurus.admin.dashboard.application.vo.DashboardResponse;
 import io.github.lystrosaurus.admin.dashboard.application.DashboardApplicationService;
+import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

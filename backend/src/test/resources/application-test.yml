@@ -1,10 +1,15 @@
 # 测试环境配置
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/admin_scaffold_test?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:${TEST_DB_PORT:3306}/admin_scaffold_test?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # 测试套件会缓存多个 ApplicationContext，每个上下文一个连接池；
+      # 限制单池连接数，避免叠加后耗尽本地 MySQL 的 max_connections。
+      maximum-pool-size: 2
+      minimum-idle: 1
   data:
     redis:
       host: localhost
@@ -32,6 +37,12 @@ app:
   cache:
     enabled: false
   aggregate-lock:
+    enabled: false
+
+# 会话版本校验依赖 Redis 中的会话键 + 真实用户数据；MVC 测试以 MockedStatic 模拟登录态，
+# 因此测试 profile 关闭该拦截器，其行为由 TokenVersionInterceptorTest 单测覆盖。
+auth:
+  token-version:
     enabled: false
 
 # 日志级别（测试环境）

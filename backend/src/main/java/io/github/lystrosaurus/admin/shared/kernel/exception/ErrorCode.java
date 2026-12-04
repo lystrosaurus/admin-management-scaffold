@@ -9,6 +9,7 @@ public enum ErrorCode {
   SYSTEM_403(403, "禁止访问"),
   SYSTEM_404(404, "资源不存在"),
   SYSTEM_409(409, "资源冲突"),
+  SYSTEM_413(413, "请求体过大"),
   SYSTEM_429(429, "请求过于频繁"),
   SYSTEM_500(500, "服务器内部错误"),
 
@@ -95,7 +96,8 @@ public enum ErrorCode {
   // 文件相关错误码 (FILE_xxx)
   FILE_NOT_FOUND(11001, "文件不存在"),
   FILE_UPLOAD_FAILED(11002, "文件上传失败"),
-  FILE_NOT_READABLE(11003, "文件不可读");
+  FILE_NOT_READABLE(11003, "文件不可读"),
+  FILE_TYPE_NOT_SUPPORTED(11004, "文件类型不支持");
 
   private final int code;
   private final String message;

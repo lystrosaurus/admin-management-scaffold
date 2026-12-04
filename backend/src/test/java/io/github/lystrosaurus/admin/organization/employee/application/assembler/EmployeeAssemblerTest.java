@@ -2,9 +2,9 @@ package io.github.lystrosaurus.admin.organization.employee.application.assembler
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeDetailResponse;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeOrgResponse;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeDetailResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeOrgResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeResponse;
 import io.github.lystrosaurus.admin.organization.employee.domain.model.Employee;
 import io.github.lystrosaurus.admin.organization.employee.domain.model.EmployeeId;
 import java.time.LocalDate;
@@ -156,8 +156,7 @@ class EmployeeAssemblerTest {
             null,
             null);
 
-    EmployeeDetailResponse response =
-        assembler.toDetailResponse(employee, null, List.of(), null);
+    EmployeeDetailResponse response = assembler.toDetailResponse(employee, null, List.of(), null);
 
     assertNotNull(response.orgs());
     assertTrue(response.orgs().isEmpty());

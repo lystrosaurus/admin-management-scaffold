@@ -9,9 +9,8 @@ import io.github.lystrosaurus.admin.auth.domain.acl.OAuthClientCatalog;
 import io.github.lystrosaurus.admin.auth.domain.acl.OAuthStatePort;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
 import io.github.lystrosaurus.admin.auth.domain.model.AuthProvider;
-import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.shared.domain.acl.DomainEventPublisher;
+import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,6 +36,8 @@ class OAuthApplicationServiceTest {
 
   @Mock private TokenSessionPort tokenSessionPort;
 
+  @Mock private AuthApplicationService authApplicationService;
+
   @Mock private DomainEventPublisher domainEventPublisher;
 
   @InjectMocks private OAuthApplicationService oAuthApplicationService;
@@ -47,7 +48,8 @@ class OAuthApplicationServiceTest {
     when(providerCatalog.findByCode("LARK")).thenReturn(Optional.empty());
 
     BusinessException exception =
-        assertThrows(BusinessException.class, () -> oAuthApplicationService.authorize("LARK", null));
+        assertThrows(
+            BusinessException.class, () -> oAuthApplicationService.authorize("LARK", null, null));
     assertEquals(9505, exception.getCode());
   }
 
@@ -60,7 +62,8 @@ class OAuthApplicationServiceTest {
                 new AuthProvider(1L, "LARK", "飞书", null, null, null, null, 0, null, null, null)));
 
     BusinessException exception =
-        assertThrows(BusinessException.class, () -> oAuthApplicationService.authorize("LARK", null));
+        assertThrows(
+            BusinessException.class, () -> oAuthApplicationService.authorize("LARK", null, null));
     assertEquals(9506, exception.getCode());
   }
 }

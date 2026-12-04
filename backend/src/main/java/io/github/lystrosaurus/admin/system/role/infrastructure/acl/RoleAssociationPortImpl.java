@@ -1,6 +1,7 @@
 package io.github.lystrosaurus.admin.system.role.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleAssociationPort;
 import io.github.lystrosaurus.admin.system.role.infrastructure.persistence.mapper.RoleMenuMpMapper;
 import io.github.lystrosaurus.admin.system.role.infrastructure.persistence.mapper.RoleOrgMpMapper;
@@ -27,6 +28,7 @@ public class RoleAssociationPortImpl implements RoleAssociationPort {
   private final RoleMenuMpMapper roleMenuMapper;
   private final RoleOrgMpMapper roleOrgMapper;
   private final SqlSessionFactory sqlSessionFactory;
+  private final IdGenerator idGenerator;
 
   @Override
   public List<Long> findRoleIdsByUserId(Long userId) {
@@ -38,9 +40,19 @@ public class RoleAssociationPortImpl implements RoleAssociationPort {
   }
 
   @Override
+  public List<Long> findUserIdsByRoleId(Long roleId) {
+    return userRoleMapper
+        .selectList(new LambdaQueryWrapper<UserRolePO>().eq(UserRolePO::getRoleId, roleId))
+        .stream()
+        .map(UserRolePO::getUserId)
+        .toList();
+  }
+
+  @Override
   public List<Long> findPermissionIdsByRoleId(Long roleId) {
     return rolePermissionMapper
-        .selectList(new LambdaQueryWrapper<RolePermissionPO>().eq(RolePermissionPO::getRoleId, roleId))
+        .selectList(
+            new LambdaQueryWrapper<RolePermissionPO>().eq(RolePermissionPO::getRoleId, roleId))
         .stream()
         .map(RolePermissionPO::getPermissionId)
         .toList();
@@ -99,6 +111,7 @@ public class RoleAssociationPortImpl implements RoleAssociationPort {
       UserRoleMpMapper batchMapper = sqlSession.getMapper(UserRoleMpMapper.class);
       for (Long roleId : roleIds) {
         UserRolePO po = new UserRolePO();
+        po.setId(idGenerator.nextId());
         po.setUserId(userId);
         po.setRoleId(roleId);
         batchMapper.insert(po);

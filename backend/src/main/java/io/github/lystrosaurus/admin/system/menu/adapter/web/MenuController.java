@@ -6,7 +6,7 @@ import io.github.lystrosaurus.admin.auth.context.UserContext;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.system.menu.adapter.request.MenuCreateRequest;
 import io.github.lystrosaurus.admin.system.menu.adapter.request.MenuUpdateRequest;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.application.MenuApplicationService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -55,7 +55,7 @@ public class MenuController {
   @RequiresPermission("system:menu:update")
   @PutMapping("/{id}")
   public ApiResponse<MenuResponse> update(
-      @PathVariable Long id, @RequestBody MenuUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid MenuUpdateRequest request) {
     MenuResponse response = menuApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }

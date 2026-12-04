@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import io.github.lystrosaurus.admin.shared.domain.acl.DomainEventPublisher;
+import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.system.role.domain.model.Role;
 import io.github.lystrosaurus.admin.system.role.domain.model.RoleId;
 import io.github.lystrosaurus.admin.system.role.infrastructure.converter.RolePoConverter;
@@ -38,6 +39,7 @@ class RoleRepositoryImplTest {
   @Mock private RoleMenuMpMapper roleMenuMpMapper;
   @Mock private SqlSessionFactory sqlSessionFactory;
   @Mock private SqlSession sqlSession;
+  @Mock private IdGenerator idGenerator;
 
   private RoleRepositoryImpl repository;
 
@@ -50,7 +52,8 @@ class RoleRepositoryImplTest {
             new RolePoConverter(),
             rolePermissionMpMapper,
             roleMenuMpMapper,
-            sqlSessionFactory);
+            sqlSessionFactory,
+            idGenerator);
   }
 
   private RolePO samplePo() {
@@ -69,15 +72,7 @@ class RoleRepositoryImplTest {
 
   private Role sampleRole() {
     return Role.restore(
-        RoleId.of(1L),
-        "ADMIN",
-        "管理员",
-        "系统管理员角色",
-        1,
-        "ENABLED",
-        "ALL",
-        LocalDateTime.now(),
-        1);
+        RoleId.of(1L), "ADMIN", "管理员", "系统管理员角色", 1, "ENABLED", "ALL", LocalDateTime.now(), 1);
   }
 
   @Test

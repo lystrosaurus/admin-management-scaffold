@@ -19,7 +19,8 @@ import org.springframework.util.StringUtils;
 /** 外部主体仓储的 MyBatis-Plus 实现（含标识符联动）。 */
 @Repository
 public class ExtPrincipalRepositoryImpl
-    extends GenericRepositoryImpl<ExtPrincipal, ExtPrincipalId, ExtPrincipalPO, ExtPrincipalMpMapper>
+    extends GenericRepositoryImpl<
+        ExtPrincipal, ExtPrincipalId, ExtPrincipalPO, ExtPrincipalMpMapper>
     implements ExtPrincipalRepository {
 
   private final ExtPrincipalIdentifierMpMapper identifierMapper;

@@ -6,5 +6,4 @@ import org.apache.ibatis.annotations.Mapper;
 
 /** 身份匹配候选 MyBatis-Plus Mapper（仅允许 infrastructure 依赖）。 */
 @Mapper
-public interface IdentityLinkCandidateMpMapper
-    extends BaseMapper<IdentityLinkCandidatePO> {}
+public interface IdentityLinkCandidateMpMapper extends BaseMapper<IdentityLinkCandidatePO> {}

@@ -23,8 +23,7 @@ import org.springframework.web.client.RestTemplate;
 @RequiredArgsConstructor
 public class WecomOAuthClient implements OAuthClient {
 
-  private static final String AUTHORIZE_URL =
-      "https://open.weixin.qq.com/connect/oauth2/authorize";
+  private static final String AUTHORIZE_URL = "https://open.weixin.qq.com/connect/oauth2/authorize";
   private static final String GET_TOKEN_URL = "https://qyapi.weixin.qq.com/cgi-bin/gettoken";
   private static final String GET_USER_INFO_URL =
       "https://qyapi.weixin.qq.com/cgi-bin/oauth2/getuserinfo";

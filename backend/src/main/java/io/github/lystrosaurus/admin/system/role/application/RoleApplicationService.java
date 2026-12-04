@@ -2,11 +2,12 @@ package io.github.lystrosaurus.admin.system.role.application;
 
 import io.github.lystrosaurus.admin.shared.annotation.AggregateLock;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
+import io.github.lystrosaurus.admin.shared.domain.acl.OperationAuditPort;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuQueryPort;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionQueryPort;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleDetailResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleDetailResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleResponse;
 import io.github.lystrosaurus.admin.system.role.application.assembler.RoleAssembler;
 import io.github.lystrosaurus.admin.system.role.application.command.RoleCreateCommand;
 import io.github.lystrosaurus.admin.system.role.application.command.RoleUpdateCommand;
@@ -31,6 +32,7 @@ public class RoleApplicationService {
   private final MenuQueryPort menuQueryPort;
   private final IdGenerator idGenerator;
   private final RoleAssembler assembler;
+  private final OperationAuditPort operationAuditPort;
 
   /** 创建角色 */
   @Transactional(rollbackFor = Exception.class)
@@ -90,6 +92,8 @@ public class RoleApplicationService {
     role.changePermissions(permissionIds);
     roleRepository.replacePermissions(RoleId.of(roleId), permissionIds);
     roleRepository.save(role);
+    operationAuditPort.record(
+        "PERMISSION_ASSIGN", "ROLE", roleId, "{\"permissionIds\":" + permissionIds + "}");
   }
 
   /** 分配菜单给角色 */
@@ -100,6 +104,7 @@ public class RoleApplicationService {
     role.changeMenus(menuIds);
     roleRepository.replaceMenus(RoleId.of(roleId), menuIds);
     roleRepository.save(role);
+    operationAuditPort.record("MENU_ASSIGN", "ROLE", roleId, "{\"menuIds\":" + menuIds + "}");
   }
 
   private Role findRole(Long id) {

@@ -17,7 +17,7 @@ import io.github.lystrosaurus.admin.BaseTest;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.system.menu.adapter.request.MenuCreateRequest;
 import io.github.lystrosaurus.admin.system.menu.adapter.request.MenuUpdateRequest;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.application.MenuApplicationService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -74,8 +74,8 @@ class MenuControllerAuthzTest extends BaseTest {
   }
 
   private MenuCreateRequest createRequest() {
-    return new MenuCreateRequest(null, "系统管理", "/system", "System", "setting", 1, (byte) 1, null,
-        (byte) 1);
+    return new MenuCreateRequest(
+        null, "系统管理", "/system", "System", "setting", 1, (byte) 1, null, (byte) 1);
   }
 
   private MenuUpdateRequest updateRequest() {
@@ -107,7 +107,7 @@ class MenuControllerAuthzTest extends BaseTest {
             post("/app/menus")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(createRequest())))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -135,7 +135,7 @@ class MenuControllerAuthzTest extends BaseTest {
             put("/app/menus/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(updateRequest())))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -157,7 +157,7 @@ class MenuControllerAuthzTest extends BaseTest {
 
     mockMvc
         .perform(delete("/app/menus/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -179,7 +179,7 @@ class MenuControllerAuthzTest extends BaseTest {
 
     mockMvc
         .perform(get("/app/menus/tree"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -201,7 +201,7 @@ class MenuControllerAuthzTest extends BaseTest {
 
     mockMvc
         .perform(get("/app/menus/role/2"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 

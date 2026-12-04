@@ -9,8 +9,7 @@ import lombok.Data;
 /**
  * 轻量关联表持久化对象基类：仅用于无审计/逻辑删除/乐观锁列的关联表（如 sys_role_org）。
  *
- * <p>字段与旧 {@code SysRoleOrg} 精确对齐：ID 由 MyBatis-Plus 雪花算法分配，createdAt/createdBy 不做自动填充，
- * 保持与历史写入行为一致。
+ * <p>字段与旧 {@code SysRoleOrg} 精确对齐：ID 由 MyBatis-Plus 雪花算法分配，createdAt/createdBy 不做自动填充， 保持与历史写入行为一致。
  */
 @Data
 public abstract class BaseAssociationPO implements PersistentObject, Serializable {

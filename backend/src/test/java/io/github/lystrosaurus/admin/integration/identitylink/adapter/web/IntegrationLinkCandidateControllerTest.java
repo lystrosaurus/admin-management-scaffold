@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.integration.identitylink.adapter.response.IdentityLinkCandidateResponse;
+import io.github.lystrosaurus.admin.integration.identitylink.application.vo.IdentityLinkCandidateResponse;
 import io.github.lystrosaurus.admin.integration.identitylink.application.IdentityLinkCandidateApplicationService;
 import io.github.lystrosaurus.admin.integration.identitylink.domain.model.IdentityLinkCandidateErrorCode;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;

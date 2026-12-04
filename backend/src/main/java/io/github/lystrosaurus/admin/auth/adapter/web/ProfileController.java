@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.auth.adapter.web;
 
-import io.github.lystrosaurus.admin.auth.adapter.response.ProfileResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ProfileResponse;
 import io.github.lystrosaurus.admin.auth.annotation.PermitAll;
 import io.github.lystrosaurus.admin.auth.application.ProfileApplicationService;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;

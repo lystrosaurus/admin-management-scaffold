@@ -14,6 +14,7 @@ import io.github.lystrosaurus.admin.organization.employee.infrastructure.persist
 import io.github.lystrosaurus.admin.organization.employee.infrastructure.persistence.po.EmployeeOrgPO;
 import io.github.lystrosaurus.admin.organization.employee.infrastructure.persistence.po.EmployeePO;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
+import io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,8 @@ class EmployeeQueryRepositoryImplTest {
 
   @Mock private EmployeeOrgMpMapper employeeOrgMapper;
 
+  @Mock private DataScopeHelper dataScopeHelper;
+
   private EmployeeQueryRepositoryImpl queryRepository;
 
   private EmployeePO testPo;
@@ -41,7 +44,8 @@ class EmployeeQueryRepositoryImplTest {
   void setUp() {
     EmployeePoConverter converter = new EmployeePoConverter();
     queryRepository =
-        new EmployeeQueryRepositoryImpl(employeeMapper, employeeOrgMapper, converter);
+        new EmployeeQueryRepositoryImpl(
+            employeeMapper, employeeOrgMapper, converter, dataScopeHelper);
     testPo =
         converter.toPo(
             Employee.restore(

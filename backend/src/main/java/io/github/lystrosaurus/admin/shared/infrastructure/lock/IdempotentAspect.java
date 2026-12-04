@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.shared.infrastructure.lock;
 
+import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -26,9 +26,8 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * 写接口幂等切面。
  *
- * <p>对 {@link Idempotent} 标注的方法执行 Redis SETNX：幂等键优先取请求头 {@code X-Idempotency-Key}，
- * 否则取 {@code SHA-256(方法签名 + 参数 JSON)}。键已存在时抛出 {@link ErrorCode#SYSTEM_409}。
- * Redis 不可用时 fail-open，仅记录告警并放行。
+ * <p>对 {@link Idempotent} 标注的方法执行 Redis SETNX：幂等键优先取请求头 {@code X-Idempotency-Key}， 否则取 {@code
+ * SHA-256(方法签名 + 参数 JSON)}。键已存在时抛出 {@link ErrorCode#SYSTEM_409}。 Redis 不可用时 fail-open，仅记录告警并放行。
  */
 @Slf4j
 @Aspect

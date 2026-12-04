@@ -10,8 +10,7 @@ import jakarta.validation.constraints.NotBlank;
  * @param password 密码
  */
 public record LoginRequest(
-    @NotBlank(message = "用户名不能为空") String username,
-    @NotBlank(message = "密码不能为空") String password) {
+    @NotBlank(message = "用户名不能为空") String username, @NotBlank(message = "密码不能为空") String password) {
 
   /** 转登录命令 */
   public LoginCommand toCommand() {

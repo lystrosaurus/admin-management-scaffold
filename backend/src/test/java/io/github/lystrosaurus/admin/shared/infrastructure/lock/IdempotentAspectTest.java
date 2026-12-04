@@ -12,9 +12,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
-import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
 import java.lang.reflect.Method;
 import java.util.concurrent.TimeUnit;
 import org.aspectj.lang.JoinPoint;
@@ -142,9 +142,7 @@ class IdempotentAspectTest {
   }
 
   private Idempotent createIdempotent() throws NoSuchMethodException {
-    return SampleController.class
-        .getMethod("create", String.class)
-        .getAnnotation(Idempotent.class);
+    return SampleController.class.getMethod("create", String.class).getAnnotation(Idempotent.class);
   }
 
   /** 承载注解的方法签名样本。 */

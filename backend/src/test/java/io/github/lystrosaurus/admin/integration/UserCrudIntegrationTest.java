@@ -3,10 +3,10 @@ package io.github.lystrosaurus.admin.integration;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.lystrosaurus.admin.IntegrationTest;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.UserApplicationService;
 import io.github.lystrosaurus.admin.system.user.application.command.UserCreateCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.UserQuery;
@@ -28,6 +28,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class UserCrudIntegrationTest extends IntegrationTest {
 
+  /**
+   * 本用例关注 CRUD 语义，不搭建 Sa-Token 登录态；数据权限过滤行为由 {@link DataScopeIntegrationTest}
+   * 与查询仓储单测覆盖，这里用 mock 让范围返回 ALL（null）。
+   */
+  @org.springframework.test.context.bean.override.mockito.MockitoBean
+  private io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper
+      dataScopeHelper;
+
   @Autowired private UserApplicationService userApplicationService;
 
   @Autowired private UserRepository userRepository;
@@ -38,6 +46,9 @@ class UserCrudIntegrationTest extends IntegrationTest {
 
   @BeforeEach
   void cleanUp() {
+    // 数据权限按 ALL（null）处理，避免 mock 默认返回空集合导致查询被限制为 0 条
+    org.mockito.Mockito.lenient().when(dataScopeHelper.getAccessibleOrgIds()).thenReturn(null);
+
     // 清理可能残留的测试数据
     JdbcTemplate jdbc = new JdbcTemplate(dataSource);
     jdbc.update(
@@ -119,14 +130,14 @@ class UserCrudIntegrationTest extends IntegrationTest {
   @Test
   @DisplayName("应该逻辑删除用户")
   void should_soft_delete_user() {
-    UserCreateCommand command = new UserCreateCommand("delete_user", "pass123456", null, null, null);
+    UserCreateCommand command =
+        new UserCreateCommand("delete_user", "pass123456", null, null, null);
     UserResponse created = userApplicationService.create(command);
 
     userApplicationService.deleteById(created.id());
 
     // 逻辑删除后仓储 findById 应为空（@TableLogic）
-    assertTrue(
-        userRepository.findById(UserId.of(created.id())).isEmpty(), "逻辑删除后不应查到该用户");
+    assertTrue(userRepository.findById(UserId.of(created.id())).isEmpty(), "逻辑删除后不应查到该用户");
   }
 
   // ==================== 分页查询 ====================

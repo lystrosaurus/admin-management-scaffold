@@ -1,11 +1,12 @@
 package io.github.lystrosaurus.admin.audit.application;
 
-import io.github.lystrosaurus.admin.audit.adapter.request.LoginLogQueryRequest;
-import io.github.lystrosaurus.admin.audit.adapter.response.LoginLogResponse;
+import io.github.lystrosaurus.admin.audit.application.query.LoginLogQueryRequest;
+import io.github.lystrosaurus.admin.audit.application.vo.LoginLogResponse;
 import io.github.lystrosaurus.admin.audit.domain.acl.LoginLogRepository;
 import io.github.lystrosaurus.admin.audit.domain.model.LoginLog;
+import io.github.lystrosaurus.admin.auth.domain.event.LoginFailed;
 import io.github.lystrosaurus.admin.auth.domain.event.LoginSucceeded;
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
 import io.github.lystrosaurus.admin.system.user.domain.model.User;
@@ -38,11 +39,24 @@ public class LoginLogApplicationService {
     loginLogRepository.save(log);
   }
 
+  /** 记录登录失败事件 */
+  public void recordLoginFailed(LoginFailed event) {
+    LoginLog log =
+        LoginLog.record(
+            event.userId(),
+            event.loginType(),
+            event.providerCode(),
+            event.ipAddress(),
+            event.userAgent(),
+            "FAILED",
+            event.reason(),
+            event.occurredAt());
+    loginLogRepository.save(log);
+  }
+
   /** 查询用户最近的登录记录 */
   public List<LoginLogResponse> getRecentLogins(Long userId, int limit) {
-    return loginLogRepository.listByUserId(userId, limit).stream()
-        .map(this::toResponse)
-        .toList();
+    return loginLogRepository.listByUserId(userId, limit).stream().map(this::toResponse).toList();
   }
 
   /** 条件分页查询登录日志 */

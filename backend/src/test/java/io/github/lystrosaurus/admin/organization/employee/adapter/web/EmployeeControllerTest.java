@@ -11,16 +11,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
-import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.organization.employee.adapter.request.EmployeeCreateRequest;
 import io.github.lystrosaurus.admin.organization.employee.adapter.request.EmployeeUpdateRequest;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeDetailResponse;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeDetailResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeResponse;
 import io.github.lystrosaurus.admin.organization.employee.application.EmployeeApplicationService;
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeCreateCommand;
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeUpdateCommand;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
+import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.test.SaTokenTest;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -224,8 +224,7 @@ class EmployeeControllerTest extends SaTokenTest {
   @Test
   @DisplayName("应该成功分页查询员工")
   void should_find_page_successfully() throws Exception {
-    PageResult<EmployeeResponse> pageResult =
-        new PageResult<>(List.of(employeeResponse), 1, 1, 10);
+    PageResult<EmployeeResponse> pageResult = new PageResult<>(List.of(employeeResponse), 1, 1, 10);
     when(employeeApplicationService.findPage(any(), eq(1), eq(10))).thenReturn(pageResult);
 
     mockMvc

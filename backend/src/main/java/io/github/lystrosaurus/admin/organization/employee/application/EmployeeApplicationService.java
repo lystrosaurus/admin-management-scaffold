@@ -1,9 +1,8 @@
 package io.github.lystrosaurus.admin.organization.employee.application;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeDetailResponse;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeOrgResponse;
-import io.github.lystrosaurus.admin.organization.employee.adapter.response.EmployeeResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeDetailResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeOrgResponse;
+import io.github.lystrosaurus.admin.organization.employee.application.vo.EmployeeResponse;
 import io.github.lystrosaurus.admin.organization.employee.application.assembler.EmployeeAssembler;
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeCreateCommand;
 import io.github.lystrosaurus.admin.organization.employee.application.command.EmployeeQuery;
@@ -15,6 +14,7 @@ import io.github.lystrosaurus.admin.organization.employee.domain.model.EmployeeE
 import io.github.lystrosaurus.admin.organization.employee.domain.model.EmployeeId;
 import io.github.lystrosaurus.admin.organization.employee.domain.model.EmployeeOrgAssignment;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.acl.OrgUnitQueryPort;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
@@ -100,8 +100,7 @@ public class EmployeeApplicationService {
     List<EmployeeOrgAssignment> assignments =
         employeeQueryRepository.findOrgsByEmployeeId(employee.id().value());
 
-    List<Long> orgIds =
-        assignments.stream().map(EmployeeOrgAssignment::orgId).distinct().toList();
+    List<Long> orgIds = assignments.stream().map(EmployeeOrgAssignment::orgId).distinct().toList();
     Map<Long, String> orgNameMap = orgUnitQueryPort.findNamesByIds(orgIds);
 
     List<EmployeeOrgResponse> orgs =
@@ -129,7 +128,10 @@ public class EmployeeApplicationService {
   public PageResult<EmployeeResponse> findPage(EmployeeQuery query, int page, int size) {
     Page<Employee> result =
         employeeQueryRepository.findPage(
-            query.keyword(), query.employmentStatus(), query.primaryOrgId(), PageQuery.of(page, size));
+            query.keyword(),
+            query.employmentStatus(),
+            query.primaryOrgId(),
+            PageQuery.of(page, size));
 
     List<Long> orgIds =
         result.records().stream()

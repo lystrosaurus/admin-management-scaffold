@@ -14,7 +14,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import io.github.lystrosaurus.admin.BaseTest;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.system.role.adapter.request.RoleCreateRequest;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleResponse;
 import io.github.lystrosaurus.admin.system.role.application.RoleApplicationService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,9 +32,9 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>不继承 SaTokenTest，避免 MockedStatic&lt;StpUtil&gt; 冲突；自行建立 MockedStatic。
  *
- * <p>断言口径：GlobalExceptionHandler 将 BusinessException 映射为 HTTP 200 + body {&quot;code&quot;:...}。
- *   - 管理员（hasPermission=true）→ code 200
- *   - 无权限用户（hasPermission=false）→ code ErrorCode.PERMISSION_DENIED(4001)
+ * <p>断言口径：GlobalExceptionHandler 将 BusinessException 映射为 HTTP 200 + body {&quot;code&quot;:...}。 -
+ * 管理员（hasPermission=true）→ code 200 - 无权限用户（hasPermission=false）→ code
+ * ErrorCode.PERMISSION_DENIED(4001)
  */
 @DisplayName("RoleController 授权回归测试")
 class RoleControllerAuthzTest extends BaseTest {
@@ -101,7 +101,7 @@ class RoleControllerAuthzTest extends BaseTest {
             post("/app/roles")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -126,7 +126,7 @@ class RoleControllerAuthzTest extends BaseTest {
 
     mockMvc
         .perform(delete("/app/roles/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -156,7 +156,7 @@ class RoleControllerAuthzTest extends BaseTest {
             post("/app/roles/1/permissions")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("[1, 2, 3]"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -169,9 +169,7 @@ class RoleControllerAuthzTest extends BaseTest {
 
     mockMvc
         .perform(
-            post("/app/roles/1/menus")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("[1, 2, 3]"))
+            post("/app/roles/1/menus").contentType(MediaType.APPLICATION_JSON).content("[1, 2, 3]"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value(200));
   }
@@ -183,10 +181,8 @@ class RoleControllerAuthzTest extends BaseTest {
 
     mockMvc
         .perform(
-            post("/app/roles/1/menus")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("[1, 2, 3]"))
-        .andExpect(status().isOk())
+            post("/app/roles/1/menus").contentType(MediaType.APPLICATION_JSON).content("[1, 2, 3]"))
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

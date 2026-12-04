@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.github.lystrosaurus.admin.integration.source.application.vo.ExtSourceResponse;
 import io.github.lystrosaurus.admin.integration.source.application.assembler.ExtSourceAssembler;
-import io.github.lystrosaurus.admin.integration.source.adapter.response.ExtSourceResponse;
 import io.github.lystrosaurus.admin.integration.source.domain.acl.ExtSourceRepository;
 import io.github.lystrosaurus.admin.integration.source.domain.model.ExtSource;
 import io.github.lystrosaurus.admin.integration.source.domain.model.ExtSourceErrorCode;
@@ -41,16 +41,7 @@ class ExtSourceApplicationServiceTest {
         new ExtSourceApplicationService(extSourceRepository, idGenerator, new ExtSourceAssembler());
     testSource =
         ExtSource.restore(
-            ExtSourceId.of(1L),
-            "LDAP001",
-            "LDAP目录",
-            "HR",
-            null,
-            "ENABLED",
-            null,
-            null,
-            null,
-            null);
+            ExtSourceId.of(1L), "LDAP001", "LDAP目录", "HR", null, "ENABLED", null, null, null, null);
   }
 
   @Test

@@ -1,6 +1,6 @@
 package io.github.lystrosaurus.admin.integration.source.application.assembler;
 
-import io.github.lystrosaurus.admin.integration.source.adapter.response.ExtSourceResponse;
+import io.github.lystrosaurus.admin.integration.source.application.vo.ExtSourceResponse;
 import io.github.lystrosaurus.admin.integration.source.domain.model.ExtSource;
 import org.springframework.stereotype.Component;
 

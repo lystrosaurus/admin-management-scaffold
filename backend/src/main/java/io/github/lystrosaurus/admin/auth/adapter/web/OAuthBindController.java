@@ -1,11 +1,12 @@
 package io.github.lystrosaurus.admin.auth.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.adapter.request.OAuthBindRequest;
-import io.github.lystrosaurus.admin.auth.adapter.response.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.auth.application.OAuthApplicationService;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.shared.annotation.Idempotent;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,7 +39,7 @@ public class OAuthBindController {
   @Idempotent(prefix = "auth:bind", ttlSeconds = 10)
   @PostMapping("/{provider}/bind")
   public ApiResponse<ExternalAccountResponse> bind(
-      @PathVariable String provider, @RequestBody OAuthBindRequest request) {
+      @PathVariable String provider, @RequestBody @Valid OAuthBindRequest request) {
     ExternalAccountResponse result =
         oauthApplicationService.bindAccount(provider, request.code(), request.state());
     return ApiResponse.success(result);

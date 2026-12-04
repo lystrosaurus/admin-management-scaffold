@@ -19,9 +19,8 @@ public class LocalFileStorageAdapter implements FileStoragePort {
 
   @Override
   public void write(String relativePath, Supplier<InputStream> content) throws IOException {
-    Path targetDir = Paths.get(localBasePath);
-    Path targetPath = targetDir.resolve(relativePath);
-    Files.createDirectories(targetDir);
+    Path targetPath = resolveSafely(relativePath);
+    Files.createDirectories(targetPath.getParent());
     try (InputStream in = content.get()) {
       Files.copy(in, targetPath);
     }
@@ -29,7 +28,7 @@ public class LocalFileStorageAdapter implements FileStoragePort {
 
   @Override
   public Path resolve(String relativePath) {
-    return Paths.get(localBasePath).resolve(relativePath);
+    return resolveSafely(relativePath);
   }
 
   @Override
@@ -39,6 +38,20 @@ public class LocalFileStorageAdapter implements FileStoragePort {
 
   @Override
   public void delete(String relativePath) throws IOException {
-    Files.deleteIfExists(Paths.get(localBasePath).resolve(relativePath));
+    Files.deleteIfExists(resolveSafely(relativePath));
+  }
+
+  /**
+   * 将相对路径解析到存储根目录之内。
+   *
+   * <p>先 normalize 再做前缀校验，阻止 {@code ../} 或绝对路径形式的相对路径逃逸出存储根目录（路径穿越）。
+   */
+  private Path resolveSafely(String relativePath) {
+    Path base = Paths.get(localBasePath).toAbsolutePath().normalize();
+    Path target = base.resolve(relativePath).normalize();
+    if (!target.startsWith(base)) {
+      throw new IllegalArgumentException("非法文件路径: " + relativePath);
+    }
+    return target;
   }
 }

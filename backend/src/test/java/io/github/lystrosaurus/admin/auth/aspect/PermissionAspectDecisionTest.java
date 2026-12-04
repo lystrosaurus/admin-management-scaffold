@@ -9,13 +9,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/**
- * PermissionAspect 4 态默认拒绝决策单测（fail-closed，纯函数无 Sa-Token 依赖）。
- */
+/** PermissionAspect 4 态默认拒绝决策单测（fail-closed，纯函数无 Sa-Token 依赖）。 */
 @DisplayName("PermissionAspect 4 态决策测试")
 class PermissionAspectDecisionTest {
 
-  @ParameterizedTest(name = "[{index}] permitAll={0} requiresPermission={1} requiresRole={2} defaultDeny={3} -> {4}")
+  @ParameterizedTest(
+      name =
+          "[{index}] permitAll={0} requiresPermission={1} requiresRole={2} defaultDeny={3} -> {4}")
   @MethodSource("cases")
   @DisplayName("decidePolicy 覆盖 4 态且默认拒绝 fail-closed")
   void decidePolicy_covers_four_states(
@@ -26,7 +26,8 @@ class PermissionAspectDecisionTest {
       PermissionAspect.AuthDecision expected) {
     assertEquals(
         expected,
-        PermissionAspect.decidePolicy(methodPermitAll, requiresPermission, requiresRole, defaultDenyEnabled));
+        PermissionAspect.decidePolicy(
+            methodPermitAll, requiresPermission, requiresRole, defaultDenyEnabled));
   }
 
   static Stream<Arguments> cases() {

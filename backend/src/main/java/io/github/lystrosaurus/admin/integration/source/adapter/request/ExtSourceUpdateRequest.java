@@ -1,6 +1,8 @@
 package io.github.lystrosaurus.admin.integration.source.adapter.request;
 
 import io.github.lystrosaurus.admin.integration.source.application.command.ExtSourceUpdateCommand;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * 外部身份源更新请求（字段与原 ExtSourceUpdateDTO 一致）。
@@ -13,10 +15,10 @@ import io.github.lystrosaurus.admin.integration.source.application.command.ExtSo
  * @param configJson 扩展配置JSON
  */
 public record ExtSourceUpdateRequest(
-    String name,
+    @Size(max = 64) String name,
     String sourceType,
-    String tenantKey,
-    String status,
+    @Size(max = 64) String tenantKey,
+    @Pattern(regexp = "ENABLED|DISABLED", message = "状态值不合法") String status,
     Integer priority,
     String configJson) {
 

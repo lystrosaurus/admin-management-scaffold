@@ -12,14 +12,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
 import io.github.lystrosaurus.admin.system.user.adapter.request.ChangePasswordRequest;
 import io.github.lystrosaurus.admin.system.user.adapter.request.EmployeeBindRequest;
 import io.github.lystrosaurus.admin.system.user.adapter.request.UserCreateRequest;
 import io.github.lystrosaurus.admin.system.user.adapter.request.UserUpdateRequest;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.adapter.response.UserResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.UserApplicationService;
 import io.github.lystrosaurus.admin.system.user.application.command.BindEmployeeCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
@@ -212,7 +212,8 @@ class UserControllerTest extends SaTokenTest {
   @Test
   @DisplayName("应该成功修改密码")
   void should_change_password_successfully() throws Exception {
-    ChangePasswordRequest changePasswordRequest = new ChangePasswordRequest("oldPassword", "newPassword");
+    ChangePasswordRequest changePasswordRequest =
+        new ChangePasswordRequest("oldPassword", "newPassword");
     doNothing()
         .when(userApplicationService)
         .changePassword(eq(1L), any(ChangePasswordCommand.class));

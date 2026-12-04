@@ -6,7 +6,6 @@ import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
 import io.github.lystrosaurus.admin.system.user.domain.event.UserEmployeeBound;
 import io.github.lystrosaurus.admin.system.user.domain.event.UserEmployeeUnbound;
 import io.github.lystrosaurus.admin.system.user.domain.event.UserPasswordChanged;
-import io.github.lystrosaurus.admin.system.user.domain.event.UserRegistered;
 import io.github.lystrosaurus.admin.system.user.domain.event.UserUpdated;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.DisplayName;
@@ -95,8 +94,8 @@ class UserTest {
   }
 
   @Test
-  @DisplayName("修改密码应登记事件且不递增 tokenVersion")
-  void should_change_password_without_bumping_token_version() {
+  @DisplayName("修改密码应登记事件并递增 tokenVersion（吊销既有会话）")
+  void should_change_password_and_bump_token_version() {
     // Given
     User user = buildUser();
 
@@ -105,7 +104,7 @@ class UserTest {
 
     // Then
     assertEquals("$2a$10$newhash", user.passwordHash());
-    assertEquals(1, user.tokenVersion());
+    assertEquals(2, user.tokenVersion());
     assertTrue(user.pullEvents().stream().anyMatch(e -> e instanceof UserPasswordChanged));
   }
 

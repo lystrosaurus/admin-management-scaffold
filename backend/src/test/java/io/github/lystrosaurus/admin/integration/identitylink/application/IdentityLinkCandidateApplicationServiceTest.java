@@ -105,8 +105,8 @@ class IdentityLinkCandidateApplicationServiceTest {
 
     DomainException exception =
         assertThrows(
-            DomainException.class, () -> identityLinkCandidateApplicationService.confirm(1L, "admin"));
-    assertEquals(
-        IdentityLinkCandidateErrorCode.CANDIDATE_ALREADY_HANDLED.code(), exception.code());
+            DomainException.class,
+            () -> identityLinkCandidateApplicationService.confirm(1L, "admin"));
+    assertEquals(IdentityLinkCandidateErrorCode.CANDIDATE_ALREADY_HANDLED.code(), exception.code());
   }
 }

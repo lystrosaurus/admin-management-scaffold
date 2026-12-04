@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.lystrosaurus.admin.auth.adapter.request.OAuthBindRequest;
-import io.github.lystrosaurus.admin.auth.adapter.response.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
 import io.github.lystrosaurus.admin.auth.application.OAuthApplicationService;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;

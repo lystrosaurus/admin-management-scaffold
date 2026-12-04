@@ -2,7 +2,7 @@ package io.github.lystrosaurus.admin.system.menu.application;
 
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.menu.adapter.response.MenuResponse;
+import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.application.assembler.MenuAssembler;
 import io.github.lystrosaurus.admin.system.menu.application.command.MenuCreateCommand;
 import io.github.lystrosaurus.admin.system.menu.application.command.MenuUpdateCommand;

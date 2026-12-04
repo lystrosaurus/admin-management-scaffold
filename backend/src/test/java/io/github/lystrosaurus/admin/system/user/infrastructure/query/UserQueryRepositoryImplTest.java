@@ -7,8 +7,10 @@ import static org.mockito.Mockito.*;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
+import io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryPort;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleSummary;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRoleInfo;
@@ -40,6 +42,8 @@ class UserQueryRepositoryImplTest {
 
   @Mock private UserMpMapper userMpMapper;
   @Mock private RoleQueryPort roleQueryPort;
+  @Mock private DataScopeHelper dataScopeHelper;
+  @Mock private EmployeeQueryPort employeeQueryPort;
 
   private final UserPoConverter converter = new UserPoConverter();
 
@@ -58,7 +62,11 @@ class UserQueryRepositoryImplTest {
 
   @BeforeEach
   void setUp() {
-    userQueryRepository = new UserQueryRepositoryImpl(userMpMapper, roleQueryPort, converter);
+    userQueryRepository =
+        new UserQueryRepositoryImpl(
+            userMpMapper, roleQueryPort, converter, dataScopeHelper, employeeQueryPort);
+    // 单元测试默认按“无数据权限限制”（ALL）执行；数据权限分支由专门用例覆盖
+    lenient().when(dataScopeHelper.getAccessibleOrgIds()).thenReturn(null);
 
     testPo = new UserPO();
     testPo.setId(1L);

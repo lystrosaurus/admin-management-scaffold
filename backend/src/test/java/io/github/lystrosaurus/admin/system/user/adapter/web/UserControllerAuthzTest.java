@@ -55,8 +55,12 @@ class UserControllerAuthzTest extends BaseTest {
     stpUtilMock.when(StpUtil::getTokenValue).thenReturn("mock-jwt-token");
     stpUtilMock.when(() -> StpUtil.checkPermission(anyString())).thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.checkRole(anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionOr(anyString(), anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionAnd(anyString(), anyString())).thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionOr(anyString(), anyString()))
+        .thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionAnd(anyString(), anyString()))
+        .thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.hasRole(anyString())).thenReturn(true);
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(true);
   }
@@ -78,7 +82,8 @@ class UserControllerAuthzTest extends BaseTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        new UserCreateRequest("admin", "password123", "管理员", "13800138000", "a@e.com"))))
+                        new UserCreateRequest(
+                            "admin", "password123", "管理员", "13800138000", "a@e.com"))))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value(200));
   }
@@ -93,8 +98,9 @@ class UserControllerAuthzTest extends BaseTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        new UserCreateRequest("admin", "password123", "管理员", "13800138000", "a@e.com"))))
-        .andExpect(status().isOk())
+                        new UserCreateRequest(
+                            "admin", "password123", "管理员", "13800138000", "a@e.com"))))
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -102,7 +108,10 @@ class UserControllerAuthzTest extends BaseTest {
   @Test
   @DisplayName("管理员可查看用户")
   void admin_can_view_user() throws Exception {
-    mockMvc.perform(get("/app/users/1")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200));
+    mockMvc
+        .perform(get("/app/users/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value(200));
   }
 
   @Test
@@ -111,7 +120,7 @@ class UserControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/users/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -131,7 +140,7 @@ class UserControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/users").param("page", "1").param("size", "10"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -161,7 +170,7 @@ class UserControllerAuthzTest extends BaseTest {
                 .content(
                     objectMapper.writeValueAsString(
                         new UserUpdateRequest("新昵称", "13900139000", "new@e.com", "ENABLED"))))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -170,7 +179,10 @@ class UserControllerAuthzTest extends BaseTest {
   @DisplayName("管理员可删除用户")
   void admin_can_delete_user() throws Exception {
     doNothing().when(userApplicationService).deleteById(any(Long.class));
-    mockMvc.perform(delete("/app/users/1")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200));
+    mockMvc
+        .perform(delete("/app/users/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value(200));
   }
 
   @Test
@@ -179,7 +191,7 @@ class UserControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(delete("/app/users/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -187,7 +199,9 @@ class UserControllerAuthzTest extends BaseTest {
   @Test
   @DisplayName("管理员可修改密码")
   void admin_can_change_password() throws Exception {
-    doNothing().when(userApplicationService).changePassword(any(Long.class), any(ChangePasswordCommand.class));
+    doNothing()
+        .when(userApplicationService)
+        .changePassword(any(Long.class), any(ChangePasswordCommand.class));
     mockMvc
         .perform(
             put("/app/users/1/password")
@@ -206,7 +220,7 @@ class UserControllerAuthzTest extends BaseTest {
             put("/app/users/1/password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new ChangePasswordRequest("old", "new"))))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -214,7 +228,9 @@ class UserControllerAuthzTest extends BaseTest {
   @Test
   @DisplayName("管理员可绑定员工")
   void admin_can_bind_employee() throws Exception {
-    doNothing().when(userApplicationService).bindEmployee(any(Long.class), any(BindEmployeeCommand.class));
+    doNothing()
+        .when(userApplicationService)
+        .bindEmployee(any(Long.class), any(BindEmployeeCommand.class));
     mockMvc
         .perform(
             post("/app/users/1/employee")
@@ -233,7 +249,7 @@ class UserControllerAuthzTest extends BaseTest {
             post("/app/users/1/employee")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new EmployeeBindRequest(100L))))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

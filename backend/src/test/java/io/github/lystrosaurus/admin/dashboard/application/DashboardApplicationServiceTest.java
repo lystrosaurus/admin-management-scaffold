@@ -3,7 +3,7 @@ package io.github.lystrosaurus.admin.dashboard.application;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.dashboard.adapter.response.DashboardResponse;
+import io.github.lystrosaurus.admin.dashboard.application.vo.DashboardResponse;
 import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.acl.OrgUnitQueryPort;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryRepository;

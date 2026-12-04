@@ -12,9 +12,10 @@ spring:
       database: ${REDIS_DATABASE:0}
 
 # Flyway 配置
+# 本地种子数据单独放在 db/seed/local，仅 local profile 加载（生产使用默认 classpath:db/migration）
 spring.flyway:
   enabled: true
-  locations: classpath:db/migration
+  locations: classpath:db/migration,classpath:db/seed/local
   baseline-on-migrate: true
   baseline-version: 0
   validate-on-migrate: true

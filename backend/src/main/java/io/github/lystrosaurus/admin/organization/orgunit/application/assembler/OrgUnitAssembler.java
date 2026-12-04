@@ -1,7 +1,7 @@
 package io.github.lystrosaurus.admin.organization.orgunit.application.assembler;
 
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitResponse;
-import io.github.lystrosaurus.admin.organization.orgunit.adapter.response.OrgUnitTreeResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitResponse;
+import io.github.lystrosaurus.admin.organization.orgunit.application.vo.OrgUnitTreeResponse;
 import io.github.lystrosaurus.admin.organization.orgunit.domain.model.OrgUnit;
 import java.util.List;
 import org.springframework.stereotype.Component;

@@ -1,11 +1,11 @@
 package io.github.lystrosaurus.admin.integration.principal.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
-import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import io.github.lystrosaurus.admin.integration.principal.adapter.request.ExtPrincipalCreateRequest;
 import io.github.lystrosaurus.admin.integration.principal.adapter.request.ExtPrincipalUpdateRequest;
-import io.github.lystrosaurus.admin.integration.principal.adapter.response.ExtPrincipalResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.application.ExtPrincipalApplicationService;
+import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -68,7 +68,7 @@ public class IntegrationPrincipalController {
   @RequiresPermission("integration:principal:manage")
   @PutMapping("/{id}")
   public ApiResponse<ExtPrincipalResponse> update(
-      @PathVariable Long id, @RequestBody ExtPrincipalUpdateRequest request) {
+      @PathVariable Long id, @RequestBody @Valid ExtPrincipalUpdateRequest request) {
     ExtPrincipalResponse response = extPrincipalApplicationService.update(id, request.toCommand());
     return ApiResponse.success(response);
   }

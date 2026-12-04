@@ -14,8 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
 import io.github.lystrosaurus.admin.system.role.adapter.request.RoleCreateRequest;
 import io.github.lystrosaurus.admin.system.role.adapter.request.RoleUpdateRequest;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleDetailResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleDetailResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleResponse;
 import io.github.lystrosaurus.admin.system.role.application.RoleApplicationService;
 import io.github.lystrosaurus.admin.system.role.domain.model.RoleErrorCode;
 import io.github.lystrosaurus.admin.test.SaTokenTest;
@@ -67,8 +67,7 @@ class RoleControllerTest extends SaTokenTest {
   @Test
   @DisplayName("应该成功创建角色")
   void should_create_role_successfully() throws Exception {
-    RoleCreateRequest request =
-        new RoleCreateRequest("ADMIN", "管理员", "系统管理员", 1, "ALL");
+    RoleCreateRequest request = new RoleCreateRequest("ADMIN", "管理员", "系统管理员", 1, "ALL");
     when(roleApplicationService.create(any())).thenReturn(roleResponse);
 
     mockMvc
@@ -111,8 +110,7 @@ class RoleControllerTest extends SaTokenTest {
   @Test
   @DisplayName("应该成功更新角色")
   void should_update_role_successfully() throws Exception {
-    RoleUpdateRequest request =
-        new RoleUpdateRequest("新名称", "新描述", 2, "ENABLED", "ALL");
+    RoleUpdateRequest request = new RoleUpdateRequest("新名称", "新描述", 2, "ENABLED", "ALL");
     RoleResponse updatedRoleResponse =
         new RoleResponse(1L, "ADMIN", "新名称", "新描述", "ENABLED", "ALL");
     when(roleApplicationService.update(eq(1L), any())).thenReturn(updatedRoleResponse);

@@ -11,10 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import cn.dev33.satoken.stp.StpUtil;
 import io.github.lystrosaurus.admin.BaseTest;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.organization.employee.adapter.request.EmployeeCreateRequest;
 import io.github.lystrosaurus.admin.organization.employee.adapter.request.EmployeeUpdateRequest;
 import io.github.lystrosaurus.admin.organization.employee.application.EmployeeApplicationService;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,8 +29,9 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * EmployeeController 授权回归测试。
  *
- * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。
- * create 需 organization:employee:create；findById/findPage 需 organization:employee:view；update 需 organization:employee:update；delete 需 organization:employee:delete。
+ * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。 create 需
+ * organization:employee:create；findById/findPage 需 organization:employee:view；update 需
+ * organization:employee:update；delete 需 organization:employee:delete。
  */
 @DisplayName("EmployeeController 授权回归测试")
 class EmployeeControllerAuthzTest extends BaseTest {
@@ -50,8 +51,12 @@ class EmployeeControllerAuthzTest extends BaseTest {
     stpUtilMock.when(StpUtil::getTokenValue).thenReturn("mock-jwt-token");
     stpUtilMock.when(() -> StpUtil.checkPermission(anyString())).thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.checkRole(anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionOr(anyString(), anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionAnd(anyString(), anyString())).thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionOr(anyString(), anyString()))
+        .thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionAnd(anyString(), anyString()))
+        .thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.hasRole(anyString())).thenReturn(true);
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(true);
   }
@@ -73,7 +78,8 @@ class EmployeeControllerAuthzTest extends BaseTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        new EmployeeCreateRequest("E001", "张三", null, null, null, null, null, null))))
+                        new EmployeeCreateRequest(
+                            "E001", "张三", null, null, null, null, null, null))))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value(200));
   }
@@ -88,8 +94,9 @@ class EmployeeControllerAuthzTest extends BaseTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        new EmployeeCreateRequest("E001", "张三", null, null, null, null, null, null))))
-        .andExpect(status().isOk())
+                        new EmployeeCreateRequest(
+                            "E001", "张三", null, null, null, null, null, null))))
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -97,27 +104,39 @@ class EmployeeControllerAuthzTest extends BaseTest {
   @Test
   @DisplayName("管理员可查询员工详情")
   void admin_can_find_by_id() throws Exception {
-    mockMvc.perform(get("/app/employees/1")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200));
+    mockMvc
+        .perform(get("/app/employees/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value(200));
   }
 
   @Test
   @DisplayName("无权限用户查询员工详情被拒绝(code=4001)")
   void user_cannot_find_by_id() throws Exception {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
-    mockMvc.perform(get("/app/employees/1")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
+    mockMvc
+        .perform(get("/app/employees/1"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
   @Test
   @DisplayName("管理员可分页查询员工")
   void admin_can_find_page() throws Exception {
-    mockMvc.perform(get("/app/employees")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200));
+    mockMvc
+        .perform(get("/app/employees"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value(200));
   }
 
   @Test
   @DisplayName("无权限用户分页查询员工被拒绝(code=4001)")
   void user_cannot_find_page() throws Exception {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
-    mockMvc.perform(get("/app/employees")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
+    mockMvc
+        .perform(get("/app/employees"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
   // ===== update: organization:employee:update =====
@@ -148,7 +167,7 @@ class EmployeeControllerAuthzTest extends BaseTest {
                     objectMapper.writeValueAsString(
                         new EmployeeUpdateRequest(
                             null, null, null, null, null, null, null, null, null, null))))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -156,13 +175,19 @@ class EmployeeControllerAuthzTest extends BaseTest {
   @Test
   @DisplayName("管理员可删除员工")
   void admin_can_delete() throws Exception {
-    mockMvc.perform(delete("/app/employees/1")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200));
+    mockMvc
+        .perform(delete("/app/employees/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.code").value(200));
   }
 
   @Test
   @DisplayName("无权限用户删除员工被拒绝(code=4001)")
   void user_cannot_delete() throws Exception {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
-    mockMvc.perform(delete("/app/employees/1")).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
+    mockMvc
+        .perform(delete("/app/employees/1"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }

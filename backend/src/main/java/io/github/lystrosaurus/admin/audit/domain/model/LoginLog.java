@@ -87,15 +87,7 @@ public class LoginLog {
       String failureReason,
       LocalDateTime loginAt) {
     return new LoginLog(
-        id,
-        userId,
-        loginType,
-        providerCode,
-        ipAddress,
-        userAgent,
-        status,
-        failureReason,
-        loginAt);
+        id, userId, loginType, providerCode, ipAddress, userAgent, status, failureReason, loginAt);
   }
 
   public Long id() {

@@ -12,8 +12,7 @@ import java.util.UUID;
  * @param occurredAt 事件发生时间
  * @param aggregateId 来源聚合标识
  */
-public record UserUpdated(
-    Long userId, String eventId, LocalDateTime occurredAt, String aggregateId)
+public record UserUpdated(Long userId, String eventId, LocalDateTime occurredAt, String aggregateId)
     implements DomainEvent {
 
   /** 创建事件实例 */

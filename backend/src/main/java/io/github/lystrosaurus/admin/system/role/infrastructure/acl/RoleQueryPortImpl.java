@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.system.role.infrastructure.acl;
 
+import io.github.lystrosaurus.admin.shared.infrastructure.cache.TwoLevelCache;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryPort;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryRepository;
-import io.github.lystrosaurus.admin.shared.infrastructure.cache.TwoLevelCache;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleSummary;
 import java.time.Duration;
 import java.util.List;

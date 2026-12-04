@@ -1,11 +1,11 @@
 package io.github.lystrosaurus.admin.system.configitem.application;
 
-import io.github.lystrosaurus.admin.shared.adapter.web.PageResult;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.configitem.adapter.response.ConfigItemResponse;
+import io.github.lystrosaurus.admin.system.configitem.application.vo.ConfigItemResponse;
 import io.github.lystrosaurus.admin.system.configitem.application.assembler.ConfigItemAssembler;
 import io.github.lystrosaurus.admin.system.configitem.application.command.ConfigItemCreateCommand;
 import io.github.lystrosaurus.admin.system.configitem.application.command.ConfigItemUpdateCommand;

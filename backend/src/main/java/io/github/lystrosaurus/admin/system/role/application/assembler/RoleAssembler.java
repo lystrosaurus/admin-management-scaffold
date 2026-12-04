@@ -2,10 +2,10 @@ package io.github.lystrosaurus.admin.system.role.application.assembler;
 
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuSummary;
 import io.github.lystrosaurus.admin.system.permission.domain.acl.PermissionSummary;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleDetailResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleMenuResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RolePermissionResponse;
-import io.github.lystrosaurus.admin.system.role.adapter.response.RoleResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleDetailResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleMenuResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RolePermissionResponse;
+import io.github.lystrosaurus.admin.system.role.application.vo.RoleResponse;
 import io.github.lystrosaurus.admin.system.role.domain.model.Role;
 import java.util.List;
 import org.springframework.stereotype.Component;

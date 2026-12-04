@@ -12,7 +12,8 @@ class UserCreateRequestTest {
   void should_create_user_create_request_with_all_fields() {
     // Given & When
     UserCreateRequest request =
-        new UserCreateRequest("testuser", "password123", "Test User", "13800138000", "test@example.com");
+        new UserCreateRequest(
+            "testuser", "password123", "Test User", "13800138000", "test@example.com");
 
     // Then
     assertEquals("testuser", request.username());
@@ -39,7 +40,8 @@ class UserCreateRequestTest {
   void should_convert_to_command() {
     // Given
     UserCreateRequest request =
-        new UserCreateRequest("testuser", "password123", "Test User", "13800138000", "test@example.com");
+        new UserCreateRequest(
+            "testuser", "password123", "Test User", "13800138000", "test@example.com");
 
     // When
     UserCreateCommand command = request.toCommand();

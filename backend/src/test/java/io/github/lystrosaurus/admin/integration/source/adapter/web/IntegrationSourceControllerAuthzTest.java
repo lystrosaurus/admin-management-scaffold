@@ -11,10 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import cn.dev33.satoken.stp.StpUtil;
 import io.github.lystrosaurus.admin.BaseTest;
-import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import io.github.lystrosaurus.admin.integration.source.adapter.request.ExtSourceCreateRequest;
 import io.github.lystrosaurus.admin.integration.source.adapter.request.ExtSourceUpdateRequest;
 import io.github.lystrosaurus.admin.integration.source.application.ExtSourceApplicationService;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,8 +29,8 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * IntegrationSourceController 授权回归测试。
  *
- * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。
- * create/update/delete 需 integration:source:manage；findById/list 需 integration:source:view(16)。
+ * <p>管理员（hasPermission=true）→ code 200；无权限用户（hasPermission=false）→ code 4001。 create/update/delete
+ * 需 integration:source:manage；findById/list 需 integration:source:view(16)。
  */
 @DisplayName("IntegrationSourceController 授权回归测试")
 class IntegrationSourceControllerAuthzTest extends BaseTest {
@@ -50,8 +50,12 @@ class IntegrationSourceControllerAuthzTest extends BaseTest {
     stpUtilMock.when(StpUtil::getTokenValue).thenReturn("mock-jwt-token");
     stpUtilMock.when(() -> StpUtil.checkPermission(anyString())).thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.checkRole(anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionOr(anyString(), anyString())).thenAnswer(inv -> null);
-    stpUtilMock.when(() -> StpUtil.checkPermissionAnd(anyString(), anyString())).thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionOr(anyString(), anyString()))
+        .thenAnswer(inv -> null);
+    stpUtilMock
+        .when(() -> StpUtil.checkPermissionAnd(anyString(), anyString()))
+        .thenAnswer(inv -> null);
     stpUtilMock.when(() -> StpUtil.hasRole(anyString())).thenReturn(true);
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(true);
   }
@@ -89,7 +93,7 @@ class IntegrationSourceControllerAuthzTest extends BaseTest {
                 .content(
                     objectMapper.writeValueAsString(
                         new ExtSourceCreateRequest(null, null, null, null, null, null))))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -109,7 +113,7 @@ class IntegrationSourceControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/integration/sources/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -128,7 +132,7 @@ class IntegrationSourceControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(get("/app/integration/sources"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -158,7 +162,7 @@ class IntegrationSourceControllerAuthzTest extends BaseTest {
                 .content(
                     objectMapper.writeValueAsString(
                         new ExtSourceUpdateRequest(null, null, null, null, null, null))))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 
@@ -178,7 +182,7 @@ class IntegrationSourceControllerAuthzTest extends BaseTest {
     stpUtilMock.when(() -> StpUtil.hasPermission(anyString())).thenReturn(false);
     mockMvc
         .perform(delete("/app/integration/sources/1"))
-        .andExpect(status().isOk())
+        .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value(ErrorCode.PERMISSION_DENIED.getCode()));
   }
 }
