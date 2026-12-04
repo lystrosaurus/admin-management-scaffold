@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   Tabs,
@@ -30,52 +30,60 @@ interface LogTableProps<T> {
 
 const LogTable = <T extends { id: number }>({ fetcher, columns }: LogTableProps<T>) => {
   const [dataSource, setDataSource] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  // 首屏即有加载态，避免请求返回前先闪一帧“暂无数据”
+  const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchParams, setSearchParams] = useState<Record<string, unknown>>({});
   const [form] = Form.useForm();
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params: Record<string, unknown> = {
-        page: current,
-        size: pageSize,
-        ...searchParams,
-      };
-      const result = await fetcher(params);
-      setDataSource(result.items);
-      setTotal(result.total);
-    } catch (error) {
-      message.error((error as Error).message || '获取日志失败');
-    } finally {
-      setLoading(false);
-    }
-  }, [fetcher, current, pageSize, searchParams]);
-
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    // 首屏/翻页加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const params: Record<string, unknown> = {
+          page: current,
+          size: pageSize,
+          ...searchParams,
+        };
+        const result = await fetcher(params);
+        if (ignore) return;
+        setDataSource(result.items);
+        setTotal(result.total);
+      } catch (error) {
+        if (!ignore) message.error((error as Error).message || '获取日志失败');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [fetcher, current, pageSize, searchParams]);
 
   const handleSearch = () => {
     const range = form.getFieldValue('timeRange') as [Dayjs, Dayjs] | undefined;
+    setLoading(true);
     setCurrent(1);
+    // 后端 LocalDateTime 不接受 ISO(UTC, Z) 字符串，统一 yyyy-MM-ddTHH:mm:ss
     setSearchParams({
       username: form.getFieldValue('username') || undefined,
-      startTime: range?.[0] ? range[0].toISOString() : undefined,
-      endTime: range?.[1] ? range[1].toISOString() : undefined,
+      start: range?.[0] ? range[0].format('YYYY-MM-DDTHH:mm:ss') : undefined,
+      end: range?.[1] ? range[1].format('YYYY-MM-DDTHH:mm:ss') : undefined,
     });
   };
 
   const handleReset = () => {
+    setLoading(true);
     form.resetFields();
     setCurrent(1);
     setSearchParams({});
   };
 
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -170,7 +178,7 @@ const operationColumns: TableColumnsType<OperationLog> = [
  */
 const AuditLogPage = () => {
   return (
-    <Card>
+    <Card title="审计日志">
       <Tabs
         defaultActiveKey="login"
         items={[

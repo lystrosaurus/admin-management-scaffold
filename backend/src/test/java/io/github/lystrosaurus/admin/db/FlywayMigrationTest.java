@@ -3,8 +3,8 @@ package io.github.lystrosaurus.admin.db;
 import static org.junit.jupiter.api.Assertions.*;
 
 import cn.dev33.satoken.dao.SaTokenDaoForRedisTemplate;
-import io.github.lystrosaurus.admin.config.TestDatabaseInitializer;
-import io.github.lystrosaurus.admin.config.TestRedisConfig;
+import io.github.lystrosaurus.admin.shared.infrastructure.config.TestDatabaseInitializer;
+import io.github.lystrosaurus.admin.shared.infrastructure.config.TestRedisConfig;
 import java.util.List;
 import java.util.Map;
 import javax.sql.DataSource;
@@ -163,7 +163,7 @@ class FlywayMigrationTest {
   // ==================== V3 种子数据验证 ====================
 
   @Test
-  @DisplayName("V3: 应插入管理员用户")
+  @DisplayName("V3+V20: 管理员账号仍存在但默认口令已被禁用")
   void v3_should_insert_admin_user() {
     Map<String, Object> admin =
         jdbc()
@@ -172,7 +172,7 @@ class FlywayMigrationTest {
 
     assertEquals("admin", admin.get("username"));
     assertEquals("超级管理员", admin.get("nickname"));
-    assertEquals("ENABLED", admin.get("status"));
+    assertEquals("DISABLED", admin.get("status"), "V20 应禁用 V3 遗留的默认口令账号");
   }
 
   @Test

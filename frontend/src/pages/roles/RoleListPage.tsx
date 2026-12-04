@@ -18,15 +18,30 @@ import {
 import { PlusOutlined, SearchOutlined, ReloadOutlined, SettingOutlined } from '@ant-design/icons';
 import { listRoles, createRole, updateRole, deleteRole, assignPermissions } from '@/api/role';
 import { listPermissions, getPermissionsByRoleId } from '@/api/permission';
-import type { Role, CreateRoleRequest, UpdateRoleRequest, RoleQueryParams, Permission } from '@/types/role';
+import type { Role, CreateRoleRequest, UpdateRoleRequest, Permission } from '@/types/role';
 import type { Status } from '@/types/api';
-import dayjs from 'dayjs';
 
-/** 状态选项 */
+/** 状态选项（后端枚举 ENABLED / DISABLED） */
 const statusOptions = [
-  { label: '启用', value: 'ACTIVE' },
-  { label: '禁用', value: 'INACTIVE' },
+  { label: '启用', value: 'ENABLED' },
+  { label: '禁用', value: 'DISABLED' },
 ];
+
+/** 搜索条件（后端 /app/roles 不支持过滤参数，由前端本地过滤） */
+interface RoleSearchParams {
+  code?: string;
+  name?: string;
+  status?: Status;
+}
+
+/** 本地过滤角色列表 */
+const filterRoles = (roles: Role[], params: RoleSearchParams): Role[] =>
+  roles.filter(
+    (role) =>
+      (!params.code || role.code.includes(params.code)) &&
+      (!params.name || role.name.includes(params.name)) &&
+      (!params.status || role.status === params.status),
+  );
 
 /** 权限类型映射 */
 const permissionTypeMap: Record<string, string> = {
@@ -39,13 +54,13 @@ const permissionTypeMap: Record<string, string> = {
 const RoleListPage = () => {
   // 列表数据
   const [dataSource, setDataSource] = useState<Role[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
   // 搜索参数
-  const [searchParams, setSearchParams] = useState<RoleQueryParams>({});
+  const [searchParams, setSearchParams] = useState<RoleSearchParams>({});
 
   // 弹窗控制
   const [modalVisible, setModalVisible] = useState(false);
@@ -62,6 +77,7 @@ const RoleListPage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取角色列表
@@ -69,13 +85,11 @@ const RoleListPage = () => {
   const fetchRoles = useCallback(async () => {
     setLoading(true);
     try {
-      const params: RoleQueryParams = {
-        ...searchParams,
-      };
-      const result = await listRoles(params);
-      // 后端返回全量数组，前端做客户端分页
-      setDataSource(result);
-      setTotal(result.length);
+      const result = await listRoles();
+      // 后端返回全量数组，搜索与分页都在前端完成
+      const filtered = filterRoles(result, searchParams);
+      setDataSource(filtered);
+      setTotal(filtered.length);
     } catch (error) {
       message.error((error as Error).message || '获取角色列表失败');
     } finally {
@@ -84,18 +98,37 @@ const RoleListPage = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    fetchRoles();
-  }, [fetchRoles]);
+    // 首屏加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const result = await listRoles();
+        if (ignore) return;
+        // 后端返回全量数组，搜索与分页都在前端完成
+        const filtered = filterRoles(result, searchParams);
+        setDataSource(filtered);
+        setTotal(filtered.length);
+      } catch (error) {
+        if (!ignore) message.error((error as Error).message || '获取角色列表失败');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [searchParams]);
 
   /**
    * 处理搜索
    */
   const handleSearch = () => {
+    setLoading(true);
     setCurrent(1);
     setSearchParams({
-      code: form.getFieldValue('searchCode'),
-      name: form.getFieldValue('searchName'),
-      status: form.getFieldValue('searchStatus'),
+      code: searchForm.getFieldValue('searchCode'),
+      name: searchForm.getFieldValue('searchName'),
+      status: searchForm.getFieldValue('searchStatus'),
     });
   };
 
@@ -103,7 +136,8 @@ const RoleListPage = () => {
    * 处理重置
    */
   const handleReset = () => {
-    form.resetFields(['searchCode', 'searchName', 'searchStatus']);
+    setLoading(true);
+    searchForm.resetFields(['searchCode', 'searchName', 'searchStatus']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -112,6 +146,7 @@ const RoleListPage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -172,12 +207,11 @@ const RoleListPage = () => {
         await updateRole(editingRole.id, updateData);
         message.success('更新成功');
       } else {
-        // 新增角色
+        // 新增角色（后端 RoleCreateRequest 不接收 status）
         const createData: CreateRoleRequest = {
           code: values.code,
           name: values.name,
           description: values.description,
-          status: values.status,
         };
         await createRole(createData);
         message.success('创建成功');
@@ -242,8 +276,8 @@ const RoleListPage = () => {
    * 渲染状态标签
    */
   const renderStatusTag = (status: Status) => {
-    const color = status === 'ACTIVE' ? 'green' : 'red';
-    const text = status === 'ACTIVE' ? '启用' : '禁用';
+    const color = status === 'ENABLED' ? 'green' : 'red';
+    const text = status === 'ENABLED' ? '启用' : '禁用';
     return <Tag color={color}>{text}</Tag>;
   };
 
@@ -304,13 +338,6 @@ const RoleListPage = () => {
       render: (status: Status) => renderStatusTag(status),
     },
     {
-      title: '创建时间',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      width: 180,
-      render: (text: string) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
-    },
-    {
       title: '操作',
       key: 'action',
       width: 200,
@@ -344,9 +371,16 @@ const RoleListPage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="角色管理"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增角色
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchCode">
           <Input placeholder="角色编码" allowClear style={{ width: 150 }} />
         </Form.Item>
@@ -372,13 +406,6 @@ const RoleListPage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增角色
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table
@@ -410,7 +437,6 @@ const RoleListPage = () => {
         <Form
           form={form}
           layout="vertical"
-          initialValues={{ status: 'ACTIVE' }}
         >
           <Form.Item
             name="code"
@@ -432,9 +458,11 @@ const RoleListPage = () => {
           <Form.Item name="description" label="描述">
             <Input.TextArea placeholder="请输入描述" rows={3} />
           </Form.Item>
-          <Form.Item name="status" label="状态">
-            <Select options={statusOptions} />
-          </Form.Item>
+          {editingRole && (
+            <Form.Item name="status" label="状态">
+              <Select options={statusOptions} />
+            </Form.Item>
+          )}
         </Form>
       </Modal>
 
@@ -448,7 +476,7 @@ const RoleListPage = () => {
         width={600}
         destroyOnHidden
       >
-        <div style={{ marginBottom: 8, color: '#666' }}>
+        <div style={{ marginBottom: 8, color: 'rgba(0, 0, 0, 0.65)' }}>
           选择要分配给该角色的权限：
         </div>
         <Spin spinning={permissionLoading}>

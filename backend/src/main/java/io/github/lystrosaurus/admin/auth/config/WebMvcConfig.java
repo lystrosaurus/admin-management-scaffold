@@ -16,10 +16,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebMvcConfig implements WebMvcConfigurer {
 
   private final TokenVersionInterceptor tokenVersionInterceptor;
+  private final OpenApiTokenInterceptor openApiTokenInterceptor;
 
   public WebMvcConfig(
-      @Autowired(required = false) TokenVersionInterceptor tokenVersionInterceptor) {
+      @Autowired(required = false) TokenVersionInterceptor tokenVersionInterceptor,
+      OpenApiTokenInterceptor openApiTokenInterceptor) {
     this.tokenVersionInterceptor = tokenVersionInterceptor;
+    this.openApiTokenInterceptor = openApiTokenInterceptor;
   }
 
   @Override
@@ -36,5 +39,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
           .addPathPatterns("/app/**")
           .excludePathPatterns("/public/**", "/open/**");
     }
+
+    // Open API：/open/** 必须携带 X-API-Token（未配置令牌时 fail-closed 拒绝）
+    registry.addInterceptor(openApiTokenInterceptor).addPathPatterns("/open/**");
   }
 }

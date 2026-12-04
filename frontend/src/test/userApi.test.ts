@@ -39,8 +39,8 @@ describe('user API', () => {
 
       expect(get).toHaveBeenCalledWith('/app/users', { params: { page: 1, size: 10 } });
       expect(result.items).toHaveLength(2);
-      expect(result.items[0].status).toBe('ACTIVE');
-      expect(result.items[1].status).toBe('INACTIVE');
+      expect(result.items[0].status).toBe('ENABLED');
+      expect(result.items[1].status).toBe('DISABLED');
     });
   });
 
@@ -53,16 +53,14 @@ describe('user API', () => {
         username: 'newuser',
         nickname: '新用户',
         password: 'pass123',
-        status: 'ACTIVE',
       });
 
       expect(post).toHaveBeenCalledWith('/app/users', {
         username: 'newuser',
         nickname: '新用户',
         password: 'pass123',
-        status: 'ENABLED',
       });
-      expect(result.status).toBe('ACTIVE');
+      expect(result.status).toBe('ENABLED');
     });
   });
 
@@ -80,7 +78,7 @@ describe('user API', () => {
 
   describe('deleteUser', () => {
     it('should call DELETE /app/users/:id', async () => {
-      vi.mocked(del).mockResolvedValue(undefined as any);
+      vi.mocked(del).mockResolvedValue(undefined);
 
       await userApi.deleteUser(1);
 

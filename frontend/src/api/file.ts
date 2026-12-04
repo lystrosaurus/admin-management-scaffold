@@ -14,7 +14,7 @@ export const uploadFile = async (file: File, bizType?: string): Promise<FileItem
   if (bizType) {
     formData.append('bizType', bizType);
   }
-  return post<FileItem>('/app/files', formData, {
+  return post<FileItem>('/app/files/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
 };
@@ -32,13 +32,6 @@ export const listFiles = async (params?: FileQueryParams): Promise<PageResult<Fi
 export const deleteFile = (id: number): Promise<void> => {
   return del<void>(`/app/files/${id}`);
 };
-
-/**
- * 获取文件下载 URL（供 window.open 直接访问）
- * 注意：浏览器直接导航不携带 Authorization 头，
- * 后端需支持查询参数 / cookie 形式的令牌认证方可下载。
- */
-export const getDownloadUrl = (id: number): string => `/api/app/files/${id}/download`;
 
 /**
  * 下载文件并以附件形式触发浏览器下载

@@ -6,13 +6,13 @@
 
 ## 项目速览
 
-后台管理系统脚手架，前端 React 19 + TypeScript + Vite + Ant Design 6，后端 Java 21 + Spring Boot 4.0.6（模块化单体）。
+后台管理系统脚手架，前端 React 19 + TypeScript + Vite + Ant Design 5，后端 Java 21 + Spring Boot 4.0.6（模块化单体）。
 
 | 项 | 值 |
 |---|---|
-| 仓库结构 | `frontend/`、`backend/`、`deploy/`、`docs/` |
+| 仓库结构 | `frontend/`、`backend/`、`deploy/`、`docs/`（另有 `web-reui/`、`web-astryx/` 两套**已冻结**的旧前端，见各自 README） |
 | 后端基础包 | `io.github.lystrosaurus.admin` |
-| 前端定位 | 管理后台 UI（Ant Design 6 + CSS variables） |
+| 前端定位 | **唯一目标前端**：`frontend/`（Ant Design 5 + CSS variables） |
 | 后端定位 | 认证、用户、角色、权限、菜单、组织、员工、审计、文件、运维底座 |
 
 ---
@@ -110,35 +110,34 @@ admin-scaffold/
   docs/        设计文档、数据库说明、权限码规范
 ```
 
-后端模块（建议）：
+后端模块（实际包结构）：
 
 ```text
 io.github.lystrosaurus.admin
-  config                 Spring Bean、Jackson、Sa-Token、MyBatis-Plus、Web、Redisson
-  common                 ApiResponse<T>、ErrorCode、BusinessException、通用常量
-  web                    GlobalExceptionHandler、RequestLogFilter、参数校验辅助
-  infra                  persistence（BaseEntity、Audit）、redis、storage
+  shared                 ApiResponse/ErrorCode/BusinessException、分页、缓存、锁、持久化基类、全局异常处理
   auth                   登录、登出、JWT、当前用户、三方登录、外部账号绑定
   system                 user / role / permission / menu / dict / configitem
   organization           employee / orgunit
   integration            source / principal / identitylink
   audit                  登录日志、操作日志
   file                   文件上传、文件元数据
-  ops                    健康检查、内部诊断
+  dashboard / ops        仪表盘、健康检查与内部诊断
 ```
 
-功能模块内部固定结构：
+功能模块内部结构（四层/六边形）：
 
 ```text
-controller
-service
-dao
-  impl
-mapper
-entity
-dto
-vo
-mapstruct
+adapter
+  web                   Controller
+  request               入站请求 DTO（仅 adapter 层使用）
+application
+  command / query       用例输入
+  vo                    出站 VO
+  listener / assembler  领域事件监听、DTO 装配
+domain
+  model / acl / event   领域模型、端口接口、领域事件
+infrastructure
+  persistence / converter / acl / query / oauth / storage / cache
 ```
 
 ---
@@ -146,22 +145,23 @@ mapstruct
 ## 架构规则
 
 ```text
-Controller -> Service -> DAO -> DAO Impl -> Mapper -> Database
+adapter(web) -> application -> domain <- infrastructure
 ```
 
-- Controller 只依赖 Service、DTO、VO、`ApiResponse<T>`，禁止依赖 DAO、Mapper、Entity。
-- Service 禁止直接依赖 MyBatis-Plus Mapper。
-- DAO Impl 是业务层唯一可以依赖 Mapper 的位置。
-- Entity 禁止作为 API 响应返回；必须映射为 VO（MapStruct 优先）。
-- DTO/VO 默认 record；Entity 使用 class。
+- Controller 只依赖 application 层的 Service 与 VO，禁止依赖 domain 仓储实现、Mapper、PO。
+- application 层禁止依赖 `..adapter..`（入站 DTO 属于 adapter），跨层数据用 command/query/vo。
+- application 层禁止直接依赖 MyBatis-Plus Mapper。
+- 只有 `infrastructure` 可以依赖 Mapper 与 PO。
+- PO 禁止作为 API 响应返回；必须映射为 VO。
+- command / query / VO / DTO 默认 record；PO 与领域模型用 class。
 
-ArchUnit 必须验证：
+ArchUnit 必须验证（见 `arch/FourLayerArchitectureTest`、`arch/ArchitectureTest`）：
 
 ```text
-..controller.. 不依赖 ..dao..、..mapper..、..entity..
-..service.. 不依赖 ..mapper..
-只有 ..dao.impl..、..config..、..mapper.. 可以依赖 ..mapper..
-Controller 不返回 Entity
+..adapter.. 不依赖 ..infrastructure..
+..application.. 不依赖 ..adapter..
+..application.. 不依赖 ..mapper..
+只有 ..infrastructure..、..config.. 可以依赖 ..mapper..
 ```
 
 ---
@@ -195,22 +195,42 @@ Controller 不返回 Entity
 ```
 
 - `code = 200` 表示成功。
-- `code != 200` 表示业务或系统错误。
+- `code != 200` 表示业务或系统错误；HTTP 状态码在语义明确时同步（400/401/403/404/409/413/429）。
 - 业务异常统一使用 `BusinessException` + `ErrorCode`，全局异常处理器输出标准格式。
 
-错误码格式：`CATEGORY_NUMBER`
+错误码是**整数**，格式为 `CATEGORY_NUMBER`（类别前缀仅用于常量命名），定义在 `shared/kernel/exception/ErrorCode.java`：
 
-常见示例：
-`COMMON_400`、`COMMON_401`、`COMMON_403`、`COMMON_404`、`COMMON_409`、`COMMON_429`、`COMMON_500`、`AUTH_401`、`AUTH_409`、`PERMISSION_403`。
+- 通用：`400/401/403/404/409/413/429/500`（`SYSTEM_*`）
+- 认证：`1001/1004/1005`（`AUTH_*`，前端遇到这三个码会清理会话并跳登录）
+- 权限：`1003`（`PERMISSION_*`）
+- 业务域：`OAUTH_*` 9501+、`UNBIND_*` 9509、`FILE_*` 11001+
+
+新增错误码必须先在 `ErrorCode` 中登记，禁止裸写数字。
+
+### 统一响应的显式例外
+
+1. 文件下载 `GET /api/app/files/{id}/download` 直接返回 `ResponseEntity<InputStreamResource>`（流式响应，非 `ApiResponse`），
+   且 `Content-Type` 固定 `application/octet-stream`。
+2. `/api/open/**` 由 `X-API-Token` 过滤器鉴权，不参与 Sa-Token 会话。
 
 ---
 
 ## 数据库与 Flyway
 
-- 表名/字段名小写下划线；主键 `BIGINT`；状态字段 `VARCHAR(32)` 全大写；时间字段 `DATETIME`。
+- 表名/字段名小写下划线；主键 `BIGINT`（**非自增**，由应用 `assign_id` 生成）；状态字段 `VARCHAR(32)` 全大写；时间字段 `DATETIME`。
 - 字符集 `utf8mb4`，排序 `utf8mb4_0900_ai_ci`。
 - 每张业务表默认包含：`created_at`、`created_by`、`updated_at`、`updated_by`、`deleted`。
 - 审计字段由 `AuditMetaObjectHandler` 填充；`deleted` 配合 `@TableLogic`。
+
+**例外（显式豁免，已写入 V21 迁移的表注释）**：
+
+- `sys_login_log`、`sys_operation_log` 为 **append-only** 审计日志表：只追加、不更新、不做逻辑删除，
+  因此**不含** `updated_at`、`updated_by`、`deleted`。对应的 PO（`LoginLogPO` / `OperationLogPO`）也不继承审计列基类，
+  不要为它们补审计列或逻辑删除。
+- 本地种子数据（`db/seed/local/**`）只允许在 `local` profile 下执行，且必须标注 `LOCAL-ONLY`。
+
+**已知限制**：`auth_provider.client_secret_encrypted` 列当前存放**明文** `client_secret`（列名为历史命名，尚未接入加密组件）。
+在接入 KMS/应用密钥加密前，禁止在日志或接口响应中回显该字段。
 
 Flyway：
 - 脚本位置：`backend/src/main/resources/db/migration/`
@@ -224,9 +244,10 @@ Flyway：
 
 | 类型 | 位置 | 重点 |
 |---|---|---|
-| 单元测试 | `src/test/java/.../service/`、`.../infra/` | 业务规则、异常分支、纯逻辑 |
-| MVC 测试 | `src/test/java/.../web/` | 参数校验、响应格式、异常映射 |
-| 架构测试 | `src/test/java/.../architecture/` | ArchUnit 分层规则 |
+| 单元测试 | `src/test/java/.../application/`、`.../infrastructure/` | 业务规则、异常分支、纯逻辑 |
+| MVC 测试 | `src/test/java/.../adapter/web/` | 参数校验、响应格式、异常映射 |
+| 架构测试 | `src/test/java/.../arch/` | ArchUnit 四层依赖与命名规则 |
+| 契约测试 | `src/test/java/.../contract/` | 前端 `types/*.ts` 与后端 VO 字段、状态枚举对齐 |
 | 集成测试 | `src/test/java/.../integration/` | MySQL、Redis、Flyway、登录链路 |
 
 第一版集成测试：`@ActiveProfiles("test")` + 本地 MySQL/Redis，不强制 Testcontainers。
@@ -263,7 +284,7 @@ npm run test
 ## Agent 行动清单
 
 1. **任何任务先使用 sequential-thinking** — 先思考再动手，复杂度决定思考深度。
-2. **新增模块先镜像标准结构**（controller/service/dao/dao.impl/mapper/entity/dto/vo/mapstruct）。
+2. **新增模块先镜像标准结构**（`adapter/{web,request}`、`application/{command,query,vo,listener,assembler}`、`domain/{model,acl,event}`、`infrastructure/*`）。
 3. **DTO/VO 用 record，Entity 用 class**；Entity 禁止作为 API 响应。
 4. **Service 禁止绕过 DAO 调用 Mapper**。
 5. **后端变更先跑测试**；具备格式化流程时，提交前先格式化。

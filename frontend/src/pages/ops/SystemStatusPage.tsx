@@ -2,9 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   Descriptions,
-  Statistic,
   Button,
-  Space,
   Tag,
   message,
   Spin,
@@ -18,7 +16,7 @@ import type { AppInfo } from '@/types/ops';
  */
 const SystemStatusPage = () => {
   const [info, setInfo] = useState<AppInfo | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const fetchInfo = useCallback(async () => {
     setLoading(true);
@@ -33,8 +31,23 @@ const SystemStatusPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchInfo();
-  }, [fetchInfo]);
+    // 首屏加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const data = await getAppInfo();
+        if (ignore) return;
+        setInfo(data);
+      } catch (error) {
+        if (!ignore) message.error((error as Error).message || '获取系统信息失败');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const statusColor = info?.status === 'UP' ? 'green' : info?.status === 'DOWN' ? 'red' : 'default';
 
@@ -47,18 +60,6 @@ const SystemStatusPage = () => {
         </Button>
       }
     >
-      <Space size={32} wrap style={{ marginBottom: 24 }}>
-        <Statistic title="应用名" value={info?.name ?? '-'} />
-        <Statistic title="版本" value={info?.version ?? '-'} />
-        <Statistic title="Java 版本" value={info?.javaVersion ?? '-'} />
-        <Statistic
-          title="运行状态"
-          valueRender={() =>
-            info ? <Tag color={statusColor}>{info.status}</Tag> : '-'
-          }
-        />
-      </Space>
-
       <Spin spinning={loading}>
         <Descriptions bordered column={2}>
         <Descriptions.Item label="应用名">{info?.name ?? '-'}</Descriptions.Item>

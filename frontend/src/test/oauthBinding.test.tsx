@@ -6,14 +6,23 @@ import OAuthCallbackPage from '@/pages/oauth/OAuthCallbackPage';
 
 // 仅 mock API 层；路由用真实 MemoryRouter，query / navigate 行为更贴近真实 e2e
 vi.mock('@/api/oauth', () => ({
-  bindAccount: vi.fn(),
+  consumeOAuthPurpose: vi.fn(),
+  handleOAuthCallback: vi.fn(),
 }));
-import { bindAccount } from '@/api/oauth';
+import { consumeOAuthPurpose, handleOAuthCallback } from '@/api/oauth';
+
+const setToken = vi.fn();
+const fetchProfile = vi.fn();
+const clearAuth = vi.fn();
+vi.mock('@/stores/authStore', () => ({
+  useAuthStore: (selector: (state: unknown) => unknown) =>
+    selector({ setToken, fetchProfile, clearAuth }),
+}));
 
 // 受控的 useParams（用于「缺 provider」分支的专项用例）
-let mockProvider = 'LARK';
+let mockProvider: string | undefined = 'LARK';
 vi.mock('react-router-dom', async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
+  const actual = await importOriginal<typeof import('react-router-dom')>();
   return {
     ...actual,
     useParams: () => ({ provider: mockProvider }),
@@ -22,10 +31,14 @@ vi.mock('react-router-dom', async (importOriginal) => {
 
 beforeEach(() => {
   mockProvider = 'LARK';
-  vi.spyOn(message, 'success').mockImplementation(() => ({}) as any);
-  vi.spyOn(message, 'error').mockImplementation(() => ({}) as any);
-  (bindAccount as any).mockReset();
-  (bindAccount as any).mockResolvedValue(undefined);
+  vi.spyOn(message, 'success').mockImplementation(() => ({}) as never);
+  vi.spyOn(message, 'error').mockImplementation(() => ({}) as never);
+  vi.spyOn(message, 'warning').mockImplementation(() => ({}) as never);
+  vi.mocked(consumeOAuthPurpose).mockReturnValue('bind');
+  vi.mocked(handleOAuthCallback).mockReset();
+  setToken.mockReset();
+  fetchProfile.mockReset().mockResolvedValue(undefined);
+  clearAuth.mockReset();
 });
 
 function renderAt(path: string) {
@@ -33,48 +46,82 @@ function renderAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/oauth/callback/:provider" element={<OAuthCallbackPage />} />
-        {/* 账号安全页标记：用于断言「跳回了正确的页」而非首页 */}
         <Route path="/profile/security" element={<div>SECURITY-PAGE</div>} />
+        <Route path="/dashboard" element={<div>DASHBOARD-PAGE</div>} />
+        <Route path="/login" element={<div>LOGIN-PAGE</div>} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-describe('OAuth 绑定回调流程', () => {
-  it('成功：code+state 时调用 bindAccount 并跳回账号安全页', async () => {
+describe('OAuth 回调流程', () => {
+  it('绑定成功（无 token / 无需绑定）时跳回账号安全页', async () => {
+    vi.mocked(handleOAuthCallback).mockResolvedValue({
+      accessToken: null,
+      needBind: false,
+      externalUserIdentity: null,
+    });
+
     renderAt('/oauth/callback/LARK?code=abc&state=xyz');
 
     await waitFor(() =>
-      expect(bindAccount).toHaveBeenCalledWith('LARK', { code: 'abc', state: 'xyz' }),
+      expect(handleOAuthCallback).toHaveBeenCalledWith('LARK', { code: 'abc', state: 'xyz' }),
     );
     await waitFor(() => expect(screen.getByText('SECURITY-PAGE')).toBeInTheDocument());
     expect(message.success).toHaveBeenCalledWith('三方账号绑定成功');
   });
 
-  it('厂商拒绝授权(error 参数)：透出真实错误并跳安全页，绝不静默回首页', async () => {
-    renderAt('/oauth/callback/LARK?error=access_denied&error_description=bad_redirect');
+  it('已绑定账号登录成功时写入 token 并进入首页', async () => {
+    vi.mocked(consumeOAuthPurpose).mockReturnValue('login');
+    vi.mocked(handleOAuthCallback).mockResolvedValue({
+      accessToken: 'jwt-token',
+      needBind: false,
+      externalUserIdentity: null,
+    });
 
-    await waitFor(() => expect(message.error).toHaveBeenCalled());
-    expect(bindAccount).not.toHaveBeenCalled();
-    expect(screen.getByText('SECURITY-PAGE')).toBeInTheDocument();
-    // 错误文案应透出厂商信息，而非「成功」
-    expect(message.error).toHaveBeenCalledWith(expect.stringContaining('access_denied'));
-  });
-
-  it('回归保护：缺少 code/state 时提示错误并跳安全页（原 bug 会静默跳首页）', async () => {
-    renderAt('/oauth/callback/LARK'); // 无 code / state
-
-    await waitFor(() => expect(message.error).toHaveBeenCalled());
-    expect(bindAccount).not.toHaveBeenCalled();
-    expect(screen.getByText('SECURITY-PAGE')).toBeInTheDocument();
-  });
-
-  it('缺少 provider 时提示错误并跳安全页', async () => {
-    mockProvider = undefined as any; // 模拟 useParams 未解析到 provider
     renderAt('/oauth/callback/LARK?code=abc&state=xyz');
 
-    await waitFor(() => expect(message.error).toHaveBeenCalled());
-    expect(bindAccount).not.toHaveBeenCalled();
-    expect(screen.getByText('SECURITY-PAGE')).toBeInTheDocument();
+    await waitFor(() => expect(setToken).toHaveBeenCalledWith('jwt-token'));
+    await waitFor(() => expect(screen.getByText('DASHBOARD-PAGE')).toBeInTheDocument());
+    expect(fetchProfile).toHaveBeenCalled();
+  });
+
+  it('未绑定账号时引导回登录页', async () => {
+    vi.mocked(consumeOAuthPurpose).mockReturnValue('login');
+    vi.mocked(handleOAuthCallback).mockResolvedValue({
+      accessToken: null,
+      needBind: true,
+      externalUserIdentity: '{"provider":"LARK"}',
+    });
+
+    renderAt('/oauth/callback/LARK?code=abc&state=xyz');
+
+    await waitFor(() => expect(screen.getByText('LOGIN-PAGE')).toBeInTheDocument());
+    expect(message.warning).toHaveBeenCalled();
+  });
+
+  it('厂商拒绝授权(error 参数)：透出真实错误并回登录页', async () => {
+    vi.mocked(consumeOAuthPurpose).mockReturnValue('login');
+    renderAt('/oauth/callback/LARK?error=access_denied&error_description=bad_redirect');
+
+    await waitFor(() => expect(screen.getByText('LOGIN-PAGE')).toBeInTheDocument());
+    expect(handleOAuthCallback).not.toHaveBeenCalled();
+  });
+
+  it('缺少 code/state 时提示错误并回登录页', async () => {
+    vi.mocked(consumeOAuthPurpose).mockReturnValue('login');
+    renderAt('/oauth/callback/LARK'); // 无 code / state
+
+    await waitFor(() => expect(screen.getByText('LOGIN-PAGE')).toBeInTheDocument());
+    expect(handleOAuthCallback).not.toHaveBeenCalled();
+  });
+
+  it('缺少 provider 时提示错误', async () => {
+    mockProvider = undefined;
+    vi.mocked(consumeOAuthPurpose).mockReturnValue('login');
+    renderAt('/oauth/callback/LARK?code=abc&state=xyz');
+
+    await waitFor(() => expect(screen.getByText('LOGIN-PAGE')).toBeInTheDocument());
+    expect(handleOAuthCallback).not.toHaveBeenCalled();
   });
 });

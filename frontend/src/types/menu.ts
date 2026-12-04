@@ -6,7 +6,7 @@ import type { Status } from './api';
 export type MenuType = 'DIRECTORY' | 'MENU' | 'BUTTON';
 
 /**
- * 菜单信息
+ * 菜单信息（字段与后端 MenuResponse 一致）
  */
 export interface Menu {
   id: number;
@@ -20,14 +20,10 @@ export interface Menu {
   sort: number;
   status: Status;
   children?: Menu[];
-  createdAt: string;
-  createdBy?: number;
-  updatedAt: string;
-  updatedBy?: number;
 }
 
 /**
- * 创建菜单请求
+ * 创建菜单请求（后端 MenuCreateRequest：无 status 字段）
  */
 export interface CreateMenuRequest {
   parentId?: number;
@@ -38,15 +34,14 @@ export interface CreateMenuRequest {
   icon?: string;
   permission?: string;
   sort?: number;
-  status?: Status;
 }
 
 /**
- * 更新菜单请求
+ * 更新菜单请求（后端 MenuUpdateRequest：无 parentId 字段）
  */
 export interface UpdateMenuRequest {
-  parentId?: number;
   name?: string;
+  type?: MenuType;
   path?: string;
   component?: string;
   icon?: string;
@@ -56,7 +51,7 @@ export interface UpdateMenuRequest {
 }
 
 /**
- * 菜单查询参数
+ * 菜单过滤条件（后端 /app/menus/tree 不接收参数，由前端本地过滤）
  */
 export interface MenuQueryParams {
   name?: string;

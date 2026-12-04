@@ -1,7 +1,7 @@
 import type { Status } from './api';
 
 /**
- * 角色信息
+ * 角色信息（字段与后端 RoleResponse 一致）
  */
 export interface Role {
   id: number;
@@ -9,59 +9,40 @@ export interface Role {
   name: string;
   description?: string;
   status: Status;
-  createdAt: string;
-  createdBy?: number;
-  updatedAt: string;
-  updatedBy?: number;
+  dataScopeType?: string;
 }
 
 /**
- * 创建角色请求
+ * 创建角色请求（后端 RoleCreateRequest：无 status 字段）
  */
 export interface CreateRoleRequest {
   code: string;
   name: string;
   description?: string;
-  status?: Status;
-  permissionIds?: number[];
+  sortOrder?: number;
+  dataScopeType?: string;
 }
 
 /**
- * 更新角色请求
+ * 更新角色请求（后端 RoleUpdateRequest）
  */
 export interface UpdateRoleRequest {
   name?: string;
   description?: string;
+  sortOrder?: number;
   status?: Status;
-  permissionIds?: number[];
+  dataScopeType?: string;
 }
 
 /**
- * 角色查询参数
- */
-export interface RoleQueryParams {
-  page?: number;
-  size?: number;
-  code?: string;
-  name?: string;
-  status?: Status;
-}
-
-/**
- * 角色权限分配请求
- */
-export interface AssignPermissionsRequest {
-  permissionIds: number[];
-}
-
-/**
- * 权限信息
+ * 权限信息（字段与后端 PermissionResponse 一致）
  */
 export interface Permission {
   id: number;
   code: string;
   name: string;
-  description?: string;
-  type: 'MENU' | 'BUTTON' | 'API';
-  status: Status;
+  type: string;
+  module?: string;
+  resource?: string;
+  action?: string;
 }

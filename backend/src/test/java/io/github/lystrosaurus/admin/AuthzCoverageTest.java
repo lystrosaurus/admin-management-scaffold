@@ -3,11 +3,11 @@ package io.github.lystrosaurus.admin;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import io.github.lystrosaurus.admin.auth.adapter.web.AuthExternalAccountController;
+import io.github.lystrosaurus.admin.auth.adapter.web.OAuthBindController;
 import io.github.lystrosaurus.admin.auth.annotation.PermitAll;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresRole;
-import io.github.lystrosaurus.admin.auth.external.controller.AuthExternalAccountController;
-import io.github.lystrosaurus.admin.auth.oauth.controller.OAuthBindController;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -27,17 +27,16 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 授权覆盖率测试（纯反射，不加载 Spring 上下文）。
  *
- * <p>扫描所有 {@code @RestController} 中 {@code @RequestMapping} 路径包含 {@code /app} 的类，
- * 断言其每个 HTTP 端点方法都携带 {@code @RequiresPermission} 或 {@code @PermitAll}
- * （或类级携带 {@code @RequiresPermission}）。
+ * <p>扫描所有 {@code @RestController} 中 {@code @RequestMapping} 路径包含 {@code /app} 的类， 断言其每个 HTTP
+ * 端点方法都携带 {@code @RequiresPermission} 或 {@code @PermitAll} （或类级携带 {@code @RequiresPermission}）。
  *
  * <p>额外断言：
+ *
  * <ul>
- *   <li>(a) 禁止仅由类级 {@code @RequiresRole} 保护的端点（缺少方法级授权注解）。</li>
- *   <li>(b) {@code @PermitAll} 不得出现在 AuthExternalAccountController 与 OAuthBindController 的
- *        bind / unbind 方法上（均为需鉴权的绑定/解绑动作，必须 {@code @RequiresPermission}）。
- *        OAuthBindController 的 bind/unbind 经铁律决策改为 {@code @RequiresPermission}
- *        （自 scope，当前登录用户绑定/解绑自身三方账号），故此处同样对其设限。</li>
+ *   <li>(a) 禁止仅由类级 {@code @RequiresRole} 保护的端点（缺少方法级授权注解）。
+ *   <li>(b) {@code @PermitAll} 不得出现在 AuthExternalAccountController 与 OAuthBindController 的 bind /
+ *       unbind 方法上（均为需鉴权的绑定/解绑动作，必须 {@code @RequiresPermission}）。 OAuthBindController 的 bind/unbind
+ *       经铁律决策改为 {@code @RequiresPermission} （自 scope，当前登录用户绑定/解绑自身三方账号），故此处同样对其设限。
  * </ul>
  */
 class AuthzCoverageTest {

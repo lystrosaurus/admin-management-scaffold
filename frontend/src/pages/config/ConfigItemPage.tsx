@@ -48,7 +48,7 @@ const configTypeColor: Record<string, string> = {
 const ConfigItemPage = () => {
   // 列表数据
   const [dataSource, setDataSource] = useState<ConfigItemVO[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -64,6 +64,7 @@ const ConfigItemPage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取配置项列表
@@ -87,16 +88,38 @@ const ConfigItemPage = () => {
   }, [current, pageSize, searchParams]);
 
   useEffect(() => {
-    fetchConfig();
-  }, [fetchConfig]);
+    // 首屏/翻页加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const params: ConfigItemQuery = {
+          page: current,
+          size: pageSize,
+          ...searchParams,
+        };
+        const result = await listConfig(params);
+        if (ignore) return;
+        setDataSource(result.items);
+        setTotal(result.total);
+      } catch (error) {
+        if (!ignore) message.error((error as Error).message || '获取配置项列表失败');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [current, pageSize, searchParams]);
 
   /**
    * 处理搜索
    */
   const handleSearch = () => {
+    setLoading(true);
     setCurrent(1);
     setSearchParams({
-      configKey: form.getFieldValue('searchConfigKey'),
+      configKey: searchForm.getFieldValue('searchConfigKey'),
     });
   };
 
@@ -104,7 +127,8 @@ const ConfigItemPage = () => {
    * 处理重置
    */
   const handleReset = () => {
-    form.resetFields(['searchConfigKey']);
+    setLoading(true);
+    searchForm.resetFields(['searchConfigKey']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -113,6 +137,7 @@ const ConfigItemPage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -279,9 +304,16 @@ const ConfigItemPage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="配置项"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增配置项
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchConfigKey">
           <Input placeholder="配置键" allowClear style={{ width: 200 }} />
         </Form.Item>
@@ -296,13 +328,6 @@ const ConfigItemPage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table

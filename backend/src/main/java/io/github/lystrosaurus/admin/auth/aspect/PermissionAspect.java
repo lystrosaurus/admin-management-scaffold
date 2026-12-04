@@ -5,8 +5,8 @@ import cn.dev33.satoken.stp.StpUtil;
 import io.github.lystrosaurus.admin.auth.annotation.PermitAll;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresRole;
-import io.github.lystrosaurus.admin.exception.BusinessException;
-import io.github.lystrosaurus.admin.exception.ErrorCode;
+import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
+import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
 import java.lang.reflect.Method;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
@@ -23,11 +23,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * 权限切面
  *
  * <p>拦截权限注解，验证用户是否具有所需权限。核心能力：
+ *
  * <ul>
- *   <li>方法级 / 类级 {@link RequiresPermission}（方法级优先于类级）。</li>
- *   <li>{@link PermitAll} 逃生舱：即使全局默认拒绝开启，也放行（仅限 GET / 自身变更）。</li>
- *   <li>全局默认拒绝（default-deny）：未声明任何授权注解的 {@code /api/app/**} 端点，
- *       在 {@code auth.default-deny.enabled=true} 时一律拒绝（fail-closed）。</li>
+ *   <li>方法级 / 类级 {@link RequiresPermission}（方法级优先于类级）。
+ *   <li>{@link PermitAll} 逃生舱：即使全局默认拒绝开启，也放行（仅限 GET / 自身变更）。
+ *   <li>全局默认拒绝（default-deny）：未声明任何授权注解的 {@code /api/app/**} 端点， 在 {@code
+ *       auth.default-deny.enabled=true} 时一律拒绝（fail-closed）。
  * </ul>
  */
 @Slf4j
@@ -42,13 +43,13 @@ public class PermissionAspect {
   /**
    * 4 态默认拒绝决策（纯函数，无 Sa-Token 调用，便于单测）。
    *
-   * <p>优先级：方法级 {@link PermitAll}（逃生舱） &gt; {@link RequiresPermission}（方法/类）
-   * &gt; {@link RequiresRole} &gt; 默认拒绝 / 放行。
+   * <p>优先级：方法级 {@link PermitAll}（逃生舱） &gt; {@link RequiresPermission}（方法/类） &gt; {@link
+   * RequiresRole} &gt; 默认拒绝 / 放行。
    *
-   * @param methodPermitAll      方法是否声明 {@link PermitAll}
-   * @param requiresPermission   方法或类是否声明 {@link RequiresPermission}
-   * @param requiresRole         方法是否声明 {@link RequiresRole}
-   * @param defaultDenyEnabled   全局默认拒绝开关
+   * @param methodPermitAll 方法是否声明 {@link PermitAll}
+   * @param requiresPermission 方法或类是否声明 {@link RequiresPermission}
+   * @param requiresRole 方法是否声明 {@link RequiresRole}
+   * @param defaultDenyEnabled 全局默认拒绝开关
    * @return 决策结果
    */
   static AuthDecision decidePolicy(
@@ -68,9 +69,7 @@ public class PermissionAspect {
     return defaultDenyEnabled ? AuthDecision.DENY : AuthDecision.ALLOW;
   }
 
-  /**
-   * 拦截 @RequiresPermission（方法级或类级），排除方法级 @PermitAll（逃生舱优先）。
-   */
+  /** 拦截 @RequiresPermission（方法级或类级），排除方法级 @PermitAll（逃生舱优先）。 */
   @Before(
       "(@annotation(io.github.lystrosaurus.admin.auth.annotation.RequiresPermission) "
           + "|| @within(io.github.lystrosaurus.admin.auth.annotation.RequiresPermission)) "
@@ -92,8 +91,8 @@ public class PermissionAspect {
   }
 
   /**
-   * 全局默认拒绝：作用于所有 @RestController 的 public 方法，排除已声明
-   * @RequiresPermission / @PermitAll / @RequiresRole 的方法，仅对 {@code /api/app/**} 生效。
+   * 全局默认拒绝：作用于所有 @RestController 的 public 方法，排除已声明 @RequiresPermission / @PermitAll / @RequiresRole
+   * 的方法，仅对 {@code /api/app/**} 生效。
    */
   @Before(
       "within(@org.springframework.web.bind.annotation.RestController *) "
@@ -111,9 +110,7 @@ public class PermissionAspect {
     }
   }
 
-  /**
-   * 拦截 @RequiresRole 注解
-   */
+  /** 拦截 @RequiresRole 注解 */
   @Before("@annotation(requiresRole)")
   public void checkRole(JoinPoint joinPoint, RequiresRole requiresRole) {
     try {

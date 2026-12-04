@@ -7,8 +7,8 @@ import {
   Button,
   Select,
   Descriptions,
+  Alert,
   message,
-  Divider,
   Table,
   Modal,
   Space,
@@ -16,18 +16,18 @@ import {
   Popconfirm,
   type TableColumnsType,
 } from 'antd';
-import { SaveOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import {
-  listIntegrationSources,
-  createIntegrationSource,
-  updateIntegrationSource,
-  deleteIntegrationSource,
-} from '@/api/integrationSource';
+  listSources,
+  createSource,
+  updateSource,
+  deleteSource,
+} from '@/api/integration';
 import type {
-  IntegrationSource,
-  CreateIntegrationSourceRequest,
-  UpdateIntegrationSourceRequest,
-} from '@/types/integrationSource';
+  SourceVO,
+  SourceCreateRequest,
+  SourceUpdateRequest,
+} from '@/types/integration';
 
 /** 语言选项 */
 const languageOptions = [
@@ -45,9 +45,8 @@ const sourceTypeOptions = [
 /** 系统配置页面 */
 const SettingsPage = () => {
   const [form] = Form.useForm();
-  const [saving, setSaving] = useState(false);
 
-  // === 系统配置（mock，暂无后端 API）===
+  // === 系统配置（后端 config-item 持久化尚未接入，当前为只读占位）===
   const systemInfo = {
     name: 'Admin Management Scaffold',
     version: '1.0.0',
@@ -57,42 +56,25 @@ const SettingsPage = () => {
     nodeVersion: '20.x',
   };
 
-  const [config, setConfig] = useState({
+  const systemConfig = {
     siteName: 'Admin Management',
     language: 'zh-CN',
     loginFailLockCount: 5,
     sessionTimeout: 30,
     fileUploadMaxSize: 10,
-  });
-
-  const handleSave = async () => {
-    try {
-      const values = await form.validateFields();
-      setSaving(true);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setConfig(values);
-      message.success('保存成功');
-    } catch (error) {
-      if ((error as { errorFields?: unknown }).errorFields) {
-        return;
-      }
-      message.error((error as Error).message || '保存失败');
-    } finally {
-      setSaving(false);
-    }
   };
 
   // === 外部身份源管理 ===
-  const [sources, setSources] = useState<IntegrationSource[]>([]);
-  const [sourcesLoading, setSourcesLoading] = useState(false);
+  const [sources, setSources] = useState<SourceVO[]>([]);
+  const [sourcesLoading, setSourcesLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingSource, setEditingSource] = useState<IntegrationSource | null>(null);
+  const [editingSource, setEditingSource] = useState<SourceVO | null>(null);
   const [sourceForm] = Form.useForm();
 
   const fetchSources = useCallback(async () => {
     setSourcesLoading(true);
     try {
-      const data = await listIntegrationSources();
+      const data = await listSources();
       setSources(data);
     } catch {
       message.error('加载身份源列表失败');
@@ -102,8 +84,23 @@ const SettingsPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchSources();
-  }, [fetchSources]);
+    // 首屏加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const data = await listSources();
+        if (ignore) return;
+        setSources(data);
+      } catch {
+        if (!ignore) message.error('加载身份源列表失败');
+      } finally {
+        if (!ignore) setSourcesLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const handleAddSource = () => {
     setEditingSource(null);
@@ -112,7 +109,7 @@ const SettingsPage = () => {
     setModalOpen(true);
   };
 
-  const handleEditSource = (record: IntegrationSource) => {
+  const handleEditSource = (record: SourceVO) => {
     setEditingSource(record);
     sourceForm.setFieldsValue(record);
     setModalOpen(true);
@@ -120,7 +117,7 @@ const SettingsPage = () => {
 
   const handleDeleteSource = async (id: number) => {
     try {
-      await deleteIntegrationSource(id);
+      await deleteSource(id);
       message.success('删除成功');
       fetchSources();
     } catch {
@@ -132,7 +129,7 @@ const SettingsPage = () => {
     try {
       const values = await sourceForm.validateFields();
       if (editingSource) {
-        const updateData: UpdateIntegrationSourceRequest = {
+        const updateData: SourceUpdateRequest = {
           name: values.name,
           sourceType: values.sourceType,
           tenantKey: values.tenantKey,
@@ -140,10 +137,10 @@ const SettingsPage = () => {
           priority: values.priority,
           configJson: values.configJson,
         };
-        await updateIntegrationSource(editingSource.id, updateData);
+        await updateSource(editingSource.id, updateData);
         message.success('更新成功');
       } else {
-        const createData: CreateIntegrationSourceRequest = {
+        const createData: SourceCreateRequest = {
           code: values.code,
           name: values.name,
           sourceType: values.sourceType,
@@ -151,7 +148,7 @@ const SettingsPage = () => {
           priority: values.priority,
           configJson: values.configJson,
         };
-        await createIntegrationSource(createData);
+        await createSource(createData);
         message.success('创建成功');
       }
       setModalOpen(false);
@@ -161,7 +158,7 @@ const SettingsPage = () => {
     }
   };
 
-  const sourceColumns: TableColumnsType<IntegrationSource> = [
+  const sourceColumns: TableColumnsType<SourceVO> = [
     { title: '编码', dataIndex: 'code', width: 120 },
     { title: '名称', dataIndex: 'name', width: 150 },
     { title: '来源类型', dataIndex: 'sourceType', width: 80 },
@@ -190,7 +187,13 @@ const SettingsPage = () => {
           >
             编辑
           </Button>
-          <Popconfirm title="确认删除？" onConfirm={() => handleDeleteSource(record.id)}>
+          <Popconfirm
+            title="确认删除"
+            description="确定要删除该身份源吗？"
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => handleDeleteSource(record.id)}
+          >
             <Button type="link" size="small" danger icon={<DeleteOutlined />}>
               删除
             </Button>
@@ -214,12 +217,19 @@ const SettingsPage = () => {
         </Descriptions>
       </Card>
 
-      {/* 可编辑配置 */}
+      {/* 可编辑配置（暂未接入后端持久化，只读展示） */}
       <Card title="系统配置" style={{ marginBottom: 16 }}>
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="系统配置项尚未接入后端持久化接口（/app/system/config-item），当前表单为只读占位，修改不会保存。"
+        />
         <Form
           form={form}
           layout="vertical"
-          initialValues={config}
+          initialValues={systemConfig}
+          disabled
           style={{ maxWidth: 500 }}
         >
           <Form.Item
@@ -260,12 +270,6 @@ const SettingsPage = () => {
           >
             <InputNumber min={1} max={100} placeholder="请输入 MB 数" style={{ width: '100%' }} />
           </Form.Item>
-          <Divider />
-          <Form.Item>
-            <Button type="primary" icon={<SaveOutlined />} onClick={handleSave} loading={saving}>
-              保存配置
-            </Button>
-          </Form.Item>
         </Form>
       </Card>
 
@@ -274,7 +278,7 @@ const SettingsPage = () => {
         title="外部身份源"
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={handleAddSource}>
-            新增
+            新增身份源
           </Button>
         }
       >

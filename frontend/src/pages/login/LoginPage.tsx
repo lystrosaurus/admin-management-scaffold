@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { Form, Input, Button, Checkbox, Typography, Divider, Space, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { FeishuIcon, WeComIcon, WechatIcon } from '@/components/OAuthIcons';
 import { useAuthStore } from '@/stores/authStore';
+import { getAuthorizeUrl } from '@/api/oauth';
 import type { FormProps } from 'antd';
 import './LoginPage.css';
 
@@ -16,11 +17,11 @@ interface LoginFormValues {
   remember: boolean;
 }
 
-/** OAuth 三方登录提供方配置 */
+/** OAuth 三方登录提供方配置（编码需与后端 auth_provider.code 一致） */
 const oauthProviders = [
-  { key: 'feishu', name: '飞书', color: '#00D6B9', icon: <FeishuIcon size={22} /> },
-  { key: 'wecom', name: '企业微信', color: '#07C160', icon: <WeComIcon size={22} /> },
-  { key: 'wechat', name: '微信', color: '#07C160', icon: <WechatIcon size={22} /> },
+  { key: 'LARK', name: '飞书', color: '#00D6B9', icon: <FeishuIcon size={22} /> },
+  { key: 'WECOM', name: '企业微信', color: '#07C160', icon: <WeComIcon size={22} /> },
+  { key: 'WECHAT', name: '微信', color: '#07C160', icon: <WechatIcon size={22} /> },
 ];
 
 /**
@@ -28,9 +29,19 @@ const oauthProviders = [
  * 包含用户名密码表单 + OAuth 三方登录入口
  */
 const LoginPage = () => {
+  const [form] = Form.useForm<LoginFormValues>();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const login = useAuthStore((s) => s.login);
+
+  /** 回车提交：显式拦截默认行为后统一走表单校验，避免与原生隐式提交重复触发 */
+  const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (event.key !== 'Enter' || loading) {
+      return;
+    }
+    event.preventDefault();
+    form.submit();
+  };
 
   /** 表单提交：调用登录 API */
   const onFinish: FormProps<LoginFormValues>['onFinish'] = async (values) => {
@@ -49,10 +60,14 @@ const LoginPage = () => {
     }
   };
 
-  /** OAuth 登录跳转 */
-  const handleOAuthLogin = (provider: string) => {
-    // 使用 window.open 跳转到 OAuth 授权页面，避免直接修改 window.location
-    window.open(`/api/public/oauth/${provider}/authorize`, '_self');
+  /** OAuth 登录跳转：先向后端申请授权 URL，再整页跳转到提供商 */
+  const handleOAuthLogin = async (provider: string) => {
+    try {
+      const { url } = await getAuthorizeUrl(provider, 'login');
+      window.location.assign(url);
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '获取授权链接失败');
+    }
   };
 
   return (
@@ -69,9 +84,11 @@ const LoginPage = () => {
 
         {/* 登录表单 */}
         <Form<LoginFormValues>
+          form={form}
           name="login"
           initialValues={{ remember: true }}
           onFinish={onFinish}
+          onKeyDown={handleKeyDown}
           size="large"
           autoComplete="off"
         >

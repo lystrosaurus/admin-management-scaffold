@@ -28,7 +28,8 @@ const statusOptions = [
 const DictPage = () => {
   // 列表数据
   const [dataSource, setDataSource] = useState<DictVO[]>([]);
-  const [loading, setLoading] = useState(false);
+  // 首屏即有加载态，避免请求返回前先闪一帧“暂无数据”
+  const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -44,6 +45,7 @@ const DictPage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取数据字典列表
@@ -67,16 +69,38 @@ const DictPage = () => {
   }, [current, pageSize, searchParams]);
 
   useEffect(() => {
-    fetchDict();
-  }, [fetchDict]);
+    // 首屏/翻页加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const params: DictQuery = {
+          page: current,
+          size: pageSize,
+          ...searchParams,
+        };
+        const result = await listDict(params);
+        if (ignore) return;
+        setDataSource(result.items);
+        setTotal(result.total);
+      } catch (error) {
+        if (!ignore) message.error((error as Error).message || '获取数据字典列表失败');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [current, pageSize, searchParams]);
 
   /**
    * 处理搜索
    */
   const handleSearch = () => {
+    setLoading(true);
     setCurrent(1);
     setSearchParams({
-      dictType: form.getFieldValue('searchDictType'),
+      dictType: searchForm.getFieldValue('searchDictType'),
     });
   };
 
@@ -84,7 +108,8 @@ const DictPage = () => {
    * 处理重置
    */
   const handleReset = () => {
-    form.resetFields(['searchDictType']);
+    setLoading(true);
+    searchForm.resetFields(['searchDictType']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -93,6 +118,7 @@ const DictPage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -218,7 +244,7 @@ const DictPage = () => {
       dataIndex: 'sortOrder',
       key: 'sortOrder',
       width: 80,
-      render: (text: number | undefined) => (text ?? 0).toString(),
+      render: (text: number | undefined) => (text == null ? '-' : text),
     },
     {
       title: '状态',
@@ -260,9 +286,16 @@ const DictPage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="数据字典"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增字典
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchDictType">
           <Input placeholder="字典类型" allowClear style={{ width: 180 }} />
         </Form.Item>
@@ -277,13 +310,6 @@ const DictPage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table

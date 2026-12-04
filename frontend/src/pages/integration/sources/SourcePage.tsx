@@ -45,7 +45,7 @@ const statusOptions = [
 const SourcePage = () => {
   // 列表数据
   const [dataSource, setDataSource] = useState<SourceVO[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -60,6 +60,7 @@ const SourcePage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取身份源列表
@@ -82,17 +83,38 @@ const SourcePage = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    fetchSources();
-  }, [fetchSources]);
+    // 首屏加载：setState 仅在 await 之后执行，并带取消保护
+    let ignore = false;
+    void (async () => {
+      try {
+        const all = await listSources();
+        if (ignore) return;
+        const filtered = all.filter((s) => {
+          if (searchParams.name && !s.name.includes(searchParams.name)) return false;
+          if (searchParams.code && !s.code.includes(searchParams.code)) return false;
+          return true;
+        });
+        setDataSource(filtered);
+      } catch (error) {
+        if (!ignore) message.error((error as Error).message || '获取身份源列表失败');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [searchParams]);
 
   /**
    * 处理搜索
    */
   const handleSearch = () => {
+    setLoading(true);
     setCurrent(1);
     setSearchParams({
-      name: form.getFieldValue('searchName'),
-      code: form.getFieldValue('searchCode'),
+      name: searchForm.getFieldValue('searchName'),
+      code: searchForm.getFieldValue('searchCode'),
     });
   };
 
@@ -100,7 +122,8 @@ const SourcePage = () => {
    * 处理重置
    */
   const handleReset = () => {
-    form.resetFields(['searchName', 'searchCode']);
+    setLoading(true);
+    searchForm.resetFields(['searchName', 'searchCode']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -109,6 +132,7 @@ const SourcePage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -300,9 +324,16 @@ const SourcePage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="外部身份源"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增身份源
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchName">
           <Input placeholder="系统名称" allowClear style={{ width: 150 }} />
         </Form.Item>
@@ -320,13 +351,6 @@ const SourcePage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增身份源
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table
