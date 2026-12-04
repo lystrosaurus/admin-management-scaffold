@@ -6,7 +6,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 This repository is a scaffold for building admin management systems.
 
-- **Frontend**: React 19 + TypeScript + Vite + Ant Design 6
+- **Frontend**: React 19 + TypeScript + Vite + Ant Design 5
 - **Backend**: Java 21 + Spring Boot 4.0.6
 - **Base package (backend)**: `io.github.lystrosaurus.admin`
 - **Repo layout**: `frontend/`, `backend/`, `deploy/`, `docs/`
@@ -79,33 +79,34 @@ Backend is a modular monolith.
 
 ```
 io.github.lystrosaurus.admin
-├── config          # Spring beans and framework configuration
-├── common          # ApiResponse<T>, ErrorCode, BusinessException, constants
-├── web             # Exception handling, request logging, validation helpers
-├── infra           # persistence, redis, storage adapters
+├── shared          # ApiResponse/ErrorCode/BusinessException, paging, cache, locks, persistence base, global exception handling
 ├── auth            # authentication and external account binding
 ├── system          # user / role / permission / menu / dict / config
 ├── organization    # employee / orgunit
 ├── integration     # external sources / principals / identity links
 ├── audit           # login and operation logs
 ├── file            # upload and file metadata
+├── dashboard       # dashboard aggregates
 └── ops             # ops/diagnostic endpoints
 ```
 
-Feature module internal structure:
-- `controller`, `service`, `dao`, `dao.impl`, `mapper`, `entity`, `dto`, `vo`, `mapstruct`
+Feature module internal structure (4-layer / hexagonal):
+- `adapter/{web,request}`, `application/{command,query,vo,listener,assembler}`, `domain/{model,acl,event}`, `infrastructure/{persistence,converter,acl,query,...}`
 
 ### Layer rules
 
 ```
-Controller -> Service -> DAO -> DAO Impl -> Mapper -> Database
+adapter(web) -> application -> domain <- infrastructure
 ```
 
-- Controllers must NOT depend on DAOs/mappers/entities
-- Services must NOT depend on MyBatis-Plus mappers directly
-- Only `dao.impl` may depend on mappers
-- Entities must NOT be used as API response contracts
-- DTO/VO should prefer Java records; entities use classes
+- Controllers must NOT depend on infrastructure, mappers, POs or domain models
+- `application` must NOT depend on `..adapter..` (inbound DTOs live in adapter), on `..infrastructure..`, or on Spring Web/Servlet APIs
+- `application` must NOT depend on MyBatis-Plus mappers directly
+- Only `infrastructure` may depend on mappers and POs
+- POs must NOT be used as API response contracts
+- command/query/VO/DTO should prefer Java records; POs and domain models use classes
+
+These are enforced by ArchUnit in `arch/FourLayerArchitectureTest`.
 
 ## Auth Model
 
@@ -124,15 +125,19 @@ Unified response:
 
 ```json
 {
-  "code": "0",
+  "code": 200,
   "message": "success",
   "data": {}
 }
 ```
 
-Error code format:
-- `CATEGORY_NUMBER`
-- Examples: `COMMON_400`, `COMMON_401`, `AUTH_403`, `PERMISSION_403`
+- `code = 200` means success; anything else is a business/system error (HTTP status mirrors it where meaningful)
+- Error codes are **integers** defined in `shared/kernel/exception/ErrorCode.java`
+- Naming format: `CATEGORY_NUMBER` (e.g. `AUTH_401`), values: auth `1001/1004/1005`, permission `1003`, OAuth `9501+`, file `11001+`
+
+Explicit exceptions to the unified envelope:
+- File download (`GET /api/app/files/{id}/download`) returns `ResponseEntity<InputStreamResource>` with `Content-Type: application/octet-stream`
+- `/api/open/**` is authenticated by the `X-API-Token` filter, not by Sa-Token sessions
 
 ## Database and Migration
 
@@ -143,7 +148,12 @@ Error code format:
 - Migration dir: `backend/src/main/resources/db/migration/`
 - Migration naming: `V{version}__{description}.sql`
 - Never modify released migration scripts
-- Local seed data must be marked `LOCAL-ONLY`
+- Local seed data must be marked `LOCAL-ONLY` and must only run under the `local` profile
+
+Exceptions to the audit-column convention (explicitly documented, see `V21__align_audit_log_and_auth_provider.sql`):
+- `sys_login_log` / `sys_operation_log` are append-only and therefore have no `updated_at`, `updated_by`, `deleted`
+
+Known limitation: `auth_provider.client_secret_encrypted` currently stores the plaintext `client_secret` (legacy column name, no encryption component wired yet). Never echo it in logs or responses.
 
 ## Testing
 

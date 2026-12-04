@@ -24,11 +24,15 @@
 
 ```text
 admin-management-scaffold/
-  frontend/    React + Ant Design 管理后台
+  frontend/    React + Ant Design 管理后台（唯一目标前端）
+  web-reui/    ReUI 版实验前端（已冻结，仅保留参考）
+  web-astryx/  Astryx 版实验前端（已冻结，仅保留参考）
   backend/     Spring Boot 4 API 服务（模块化单体）
   deploy/      docker-compose、nginx、环境模板
   docs/        设计文档、数据库说明、权限码规范
 ```
+
+**前端单目标收敛**：项目只维护 `frontend/`（Ant Design 版）。`web-reui/`、`web-astryx/` 是早期的组件体系实验版本，已冻结——代码保留但不删除、不再投入功能与契约演进，README 与设计文档中均标注为冻结/实验态。后端契约变更时不再同步这两套前端。
 
 后端基础包：`io.github.lystrosaurus.admin`。详细的分层约定、模块边界、API 规范见 [`AGENTS.md`](./AGENTS.md)。
 
@@ -73,7 +77,7 @@ mvn spring-boot:run
 
 > 说明：本机若在 Windows 下 `mvn` 启动脚本异常，可用 classpath 直启方式（见 `CLAUDE.md` / 团队记录），不影响生产构建。
 
- Flyway 会在应用启动时自动执行 `backend/src/main/resources/db/migration` 下的 `V1__* ~ V14__*` 迁移脚本并打 baseline，首次启动即建表 + 写入种子数据（权限、菜单、管理员角色绑定）。
+ Flyway 会在应用启动时自动执行 `backend/src/main/resources/db/migration` 下的 `V1__* ~ V20__*` 结构/治理迁移；本地 `local` profile 额外加载 `db/seed/local`（`V900__*`，**LOCAL-ONLY**）写入本地管理员账号。
 
 ### 前端
 
@@ -85,13 +89,13 @@ npm run build      # 生产构建（tsc -b && vite build）
 npm run test       # 单元测试（Vitest）
 ```
 
-### 默认管理员账号（本地种子）
+### 默认管理员账号（本地种子，LOCAL-ONLY）
 
 | 用户名 | 密码 |
 |---|---|
-| `admin` | `admin123` |
+| `admin` | `Admin@12345` |
 
-> 仅用于本地 `local` 环境的种子数据，生产请替换为强口令。
+> 仅由 `local` profile 的 `V900__local_seed_admin.sql` 写入，生产环境（非 local）不会创建任何默认账号。历史上的全局种子账号 `admin/testuser` 已在 `V20__harden_seed_credentials.sql` 中禁用。
 
 ---
 

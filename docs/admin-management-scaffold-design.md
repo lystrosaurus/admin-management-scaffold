@@ -8,7 +8,7 @@
 
 | 层 | 方案 |
 | --- | --- |
-| 前端 | React 19 + TypeScript + Vite + Ant Design 6 |
+| 前端 | React 19 + TypeScript + Vite + Ant Design 5（`frontend/`；`web-reui/`、`web-astryx/` 已冻结，仅保留代码） |
 | 后端 | Java 21 + Spring Boot 4.0.6 |
 | ORM | MyBatis-Plus 3.5.16 + mybatis-spring 3.0.5，采用显式 MyBatis-Plus 配置 |
 | 安全 | Sa-Token 1.45.0 + Sa-Token JWT；BCrypt 仅使用 `spring-security-crypto` |
@@ -26,7 +26,7 @@
 - Redisson 作为 Redis 客户端和分布式锁基础设施，后续权限缓存、登录态辅助校验和限流能力都基于它扩展。
 - MapStruct 用于 Entity 到 VO 的显式映射，避免 Controller 返回 Entity。
 - Spotless 作为 Java 格式化入口，ArchUnit 作为分层约束入口。
-- Ant Design 6 默认使用 CSS variables，适合做可主题化后台系统。
+- Ant Design 5 默认使用 CSS variables，适合做可主题化后台系统。
 
 ## 2. 系统边界
 
@@ -62,11 +62,19 @@
 
 ```text
 admin-scaffold/
-  frontend/    React + Ant Design 后台
+  frontend/    React + Ant Design 后台（唯一目标前端）
+  web-reui/    ReUI 版实验前端（已冻结，仅保留参考）
+  web-astryx/  Astryx 版实验前端（已冻结，仅保留参考）
   backend/     Spring Boot 4 API 服务
   deploy/      docker-compose、nginx、环境模板
   docs/        设计文档、数据库说明、权限码规范
 ```
+
+前端范围约定（2026-11 确认）：
+
+- `frontend/`（Ant Design 版）是**唯一目标前端**，功能开发、后端契约对齐、测试与构建验证均以它为准。
+- `web-reui/`、`web-astryx/` 为早期的组件体系实验（ReUI/shadcn 与 Astryx），已**冻结**：代码保留在仓库中不删除，作为实现参考；不再投入功能开发与契约演进，后端 DTO 变更后允许与其不一致。
+- 因此本设计文档中涉及前端的接口契约、状态枚举、页面结构，均以 `frontend/` 与 `backend/` 的实际实现为唯一事实来源；不再设计"多端共用"抽象层。
 
 后端采用模块化单体。早期不拆微服务，避免认证传播、网关、分布式事务和部署复杂度提前进入项目。
 
@@ -114,54 +122,51 @@ io.github.lystrosaurus.admin
   ops                    运维、健康检查、内部诊断入口
 ```
 
-每个可独立演进的业务功能包优先采用 Atlas Mountain 的固定内部结构：
+每个可独立演进的业务功能包采用四层（六边形）内部结构：
 
 ```text
-controller
-service
-dao
-  impl
-mapper
-entity
-dto
-vo
-mapstruct
+adapter
+  web                   Controller
+  request               入站请求 DTO（仅 adapter 层使用）
+application
+  command / query       用例输入
+  vo                    出站 VO
+  listener / assembler  领域事件监听、DTO 装配
+domain
+  model / acl / event   领域模型、端口接口、领域事件
+infrastructure
+  persistence / converter / acl / query / oauth / storage / cache
 ```
 
 包结构约束：
 
 - 包名全部小写，不使用下划线。
 - 按业务域组织包，不按技术层在根目录横向铺开。
-- `config` 只做 Spring 组件装配和第三方框架配置，不写业务规则。
-- `common` 只放跨模块基础类型，不放具体业务流程。
-- `web` 只放 HTTP 运行时能力，如异常处理、请求日志、参数校验扩展。
-- `infra` 放基础设施 Adapter，例如 Redis、持久化、文件存储、限流、分布式锁。
+- `shared/infrastructure/config` 只做 Spring 组件装配和第三方框架配置，不写业务规则。
+- `shared` 只放跨模块基础类型（`ApiResponse`、`ErrorCode`、分页、缓存、锁、持久化基类），不放具体业务流程。
+- `shared/adapter/web` 只放 HTTP 运行时能力，如异常处理、请求日志、参数校验扩展。
 
 分层约束：
 
 ```text
-Controller -> Service -> DAO -> DAO Impl -> Mapper -> Database
+adapter(web) -> application -> domain <- infrastructure
 ```
 
-- Controller 只处理 HTTP 入参、出参、权限注解和响应包装，只依赖 Service、DTO、VO、`ApiResponse<T>`。
-- Controller 禁止依赖 DAO、Mapper、Entity。
-- Service 承担业务规则、事务边界和跨 DAO 编排，只依赖 DAO、其他 Service、MapStruct Mapper、common 类型和 infra 服务。
-- Service 禁止直接依赖 MyBatis-Plus Mapper。
-- Service 默认使用具体类，不为单实现 Service 创建接口；只有存在多实现策略、外部 Adapter 或测试替身价值时才引入接口。
-- DAO 接口定义 Service 需要的数据访问语义。
-- DAO Impl 是业务层唯一可以依赖 MyBatis-Plus Mapper 的位置。
-- Mapper 是 MyBatis-Plus 持久化 Adapter，可配合 XML 承载复杂 SQL。
-- Entity 只表达数据库表结构，禁止作为 API 响应返回。
-- DTO 表达入参或命令，VO 表达响应；DTO/VO 默认使用 Java `record`。
-- Entity 到 VO 的转换优先使用 MapStruct，避免在 Controller 中手工拼装数据库对象。
+- Controller 只处理 HTTP 入参、出参、权限注解和响应包装，只依赖 application 层的 Service 与 VO。
+- Controller 禁止依赖 infrastructure（Mapper、PO）、domain 模型。
+- application 层承担业务规则、事务边界与端口编排，依赖 domain 端口（acl）与其他模块的 application 服务。
+- application 层禁止依赖 `..adapter..`（入站 DTO 属于 adapter），禁止直接依赖 MyBatis-Plus Mapper 与 Spring Web/Servlet API。
+- domain 层保持框架无关（不依赖 Spring / MyBatis / Jackson / Servlet / Sa-Token）。
+- 只有 infrastructure 可以依赖 Mapper 与 PO；PO 是持久化 Adapter 的私有模型。
+- PO 禁止作为 API 响应返回；PO 到 VO 的转换在 application 的 assembler 中完成。
 
-ArchUnit 必须验证关键规则：
+ArchUnit 必须验证关键规则（`arch/FourLayerArchitectureTest`）：
 
 ```text
-..controller.. 不依赖 ..dao..、..mapper..、..entity..
-..service.. 不依赖 ..mapper..
-只有 ..dao.impl..、..config..、..mapper.. 可以依赖 ..mapper..
-Controller 不返回 Entity
+..adapter.. 不依赖 ..infrastructure..、..domain.model..
+..application.. 不依赖 ..adapter..、..infrastructure..、org.springframework.web..、jakarta.servlet..
+只有 ..infrastructure..、..config.. 可以依赖 BaseMapper
+@TransactionalEventListener 仅允许出现在 ..application..
 ```
 
 ### 4.1 统一 API 与异常规范
@@ -170,7 +175,7 @@ Controller 不返回 Entity
 
 ```json
 {
-  "code": "0",
+  "code": 200,
   "message": "success",
   "data": {}
 }
@@ -178,45 +183,39 @@ Controller 不返回 Entity
 
 约束：
 
-- `code = "0"` 表示成功。
-- `code != "0"` 表示业务错误或系统错误。
+- `code = 200` 表示成功。
+- `code != 200` 表示业务错误或系统错误；HTTP 状态码在语义明确时同步（400/401/403/404/409/413/429）。
 - Jackson 默认不输出 `null` 字段。
 - 业务异常统一抛出 `BusinessException`，携带 `ErrorCode`。
-- 全局异常由 `web.exception.GlobalExceptionHandler` 转换成 HTTP 状态码和 `ApiResponse<Void>`。
+- 全局异常由 `shared.adapter.web.GlobalExceptionHandler` 转换成 HTTP 状态码和 `ApiResponse<Void>`。
 
-错误码格式：
-
-```text
-CATEGORY_NUMBER
-```
-
-示例：
+错误码是整数，格式为 `CATEGORY_NUMBER`（前缀只用于常量命名），定义在 `shared/kernel/exception/ErrorCode.java`：
 
 ```text
-COMMON_400
-COMMON_401
-COMMON_403
-COMMON_404
-COMMON_409
-COMMON_429
-COMMON_500
-AUTH_401
-AUTH_409
-PERMISSION_403
+SYSTEM_400(400) / SYSTEM_401(401) / SYSTEM_403(403) / SYSTEM_404(404) / SYSTEM_409(409) / SYSTEM_413(413) / SYSTEM_429(429)
+AUTH_*: 1001 / 1004 / 1005     PERMISSION_*: 1003
+OAUTH_*: 9501+                 UNBIND_*: 9509            FILE_*: 11001+
 ```
 
 HTTP 状态映射：
 
 | 场景 | HTTP Status | code |
 | --- | --- | --- |
-| 成功 | 200 | `0` |
-| 参数校验失败 | 400 | `COMMON_400` |
-| 未认证 | 401 | `COMMON_401` |
-| 无权限 | 403 | `COMMON_403` |
-| 资源不存在 | 404 | `COMMON_404` |
-| 资源冲突 | 409 | `COMMON_409` |
-| 请求过于频繁 | 429 | `COMMON_429` |
-| 系统内部错误 | 500 | `COMMON_500` |
+| 成功 | 200 | `200` |
+| 参数校验失败 | 400 | `SYSTEM_400`(400) |
+| 未认证 | 401 | `AUTH_*`(1001 系列) |
+| 无权限 | 403 | `PERMISSION_*`(1003) |
+| 资源不存在 | 404 | `SYSTEM_404`(404) |
+| 资源冲突 | 409 | `SYSTEM_409`(409) |
+| 请求体过大 | 413 | `SYSTEM_413`(413) |
+| 请求过于频繁 | 429 | `SYSTEM_429`(429) |
+| 系统内部错误 | 500 | `SYSTEM_500`(500) |
+
+统一响应的显式例外：
+
+1. 文件下载 `GET /api/app/files/{id}/download` 直接返回 `ResponseEntity<InputStreamResource>`（流式），`Content-Type` 固定为
+   `application/octet-stream`，不使用 `ApiResponse` 包裹。
+2. `/api/open/**` 由 `X-API-Token` 过滤器鉴权，不参与 Sa-Token 会话。
 
 ### 4.2 后端接口路径规范
 
@@ -285,9 +284,10 @@ Flyway 规范：
 
 | 类型 | 位置 | 重点 |
 | --- | --- | --- |
-| 单元测试 | `src/test/java/.../service/`、`.../infra/` | 业务规则、异常分支、纯逻辑 |
-| MVC 测试 | `src/test/java/.../web/` 或 controller 对应包 | 参数校验、响应格式、异常映射 |
-| 架构测试 | `src/test/java/.../architecture/` | ArchUnit 分层规则 |
+| 单元测试 | `src/test/java/.../application/`、`.../infrastructure/` | 业务规则、异常分支、纯逻辑 |
+| MVC 测试 | `src/test/java/.../adapter/web/` | 参数校验、响应格式、异常映射 |
+| 架构测试 | `src/test/java/.../arch/` | ArchUnit 四层依赖与命名规则 |
+| 契约测试 | `src/test/java/.../contract/` | 前端 `types/*.ts` 字段/枚举与后端 VO 对齐 |
 | 集成测试 | `src/test/java/.../integration/` | MySQL、Redis、Flyway、登录链路 |
 
 第一版集成测试按 Atlas Mountain 方式使用 `@ActiveProfiles("test")` 和独立测试库；Testcontainers 作为后续可选增强，不作为 M1 阻塞项。
@@ -1118,9 +1118,9 @@ M7：测试、部署、操作日志、安全加固
 
 ```text
 后端基础包固定为 io.github.lystrosaurus.admin
-后端采用 Controller -> Service -> DAO -> DAO Impl -> Mapper 分层
+后端采用 adapter -> application -> domain <- infrastructure 四层（六边形）分层
 Service 默认不为单实现创建接口
-DTO/VO 使用 record，Entity 不作为 API 响应
+command/query/VO/DTO 使用 record，PO 不作为 API 响应
 统一响应为 ApiResponse<T>，统一异常为 BusinessException + ErrorCode
 用户和员工分离
 权限和菜单分离
