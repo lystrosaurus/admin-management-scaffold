@@ -1,5 +1,5 @@
 import { get, post, put, del } from './client';
-import type { PageResult } from '@/types/api';
+import type { PageResult, Status } from '@/types/api';
 import type { DictVO, DictCreateDTO, DictUpdateDTO, DictQuery } from '@/types/dict';
 
 /** 后端 DictResponse 返回结构 */
@@ -11,12 +11,10 @@ interface RawDictVO {
   sortOrder: number;
   status: string;
   remark?: string;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 /**
- * 后端 DictVO → 前端 DictVO 类型映射
+ * 后端 DictVO → 前端 DictVO 类型映射（status 直接沿用后端枚举值）
  */
 const mapDict = (raw: RawDictVO): DictVO => ({
   id: raw.id,
@@ -24,10 +22,8 @@ const mapDict = (raw: RawDictVO): DictVO => ({
   dictLabel: raw.dictLabel,
   dictValue: raw.dictValue,
   sortOrder: raw.sortOrder,
-  status: raw.status,
+  status: raw.status as Status,
   remark: raw.remark,
-  createdAt: raw.createdAt,
-  updatedAt: raw.updatedAt,
 });
 
 /**

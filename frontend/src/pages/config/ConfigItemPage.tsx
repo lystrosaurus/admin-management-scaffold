@@ -64,6 +64,7 @@ const ConfigItemPage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取配置项列表
@@ -118,7 +119,7 @@ const ConfigItemPage = () => {
     setLoading(true);
     setCurrent(1);
     setSearchParams({
-      configKey: form.getFieldValue('searchConfigKey'),
+      configKey: searchForm.getFieldValue('searchConfigKey'),
     });
   };
 
@@ -127,7 +128,7 @@ const ConfigItemPage = () => {
    */
   const handleReset = () => {
     setLoading(true);
-    form.resetFields(['searchConfigKey']);
+    searchForm.resetFields(['searchConfigKey']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -303,9 +304,16 @@ const ConfigItemPage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="配置项"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增配置项
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchConfigKey">
           <Input placeholder="配置键" allowClear style={{ width: 200 }} />
         </Form.Item>
@@ -320,13 +328,6 @@ const ConfigItemPage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table

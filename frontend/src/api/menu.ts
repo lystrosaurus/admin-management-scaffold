@@ -1,5 +1,6 @@
 import { get, post, put, del } from './client';
-import type { Menu, CreateMenuRequest, UpdateMenuRequest, MenuQueryParams } from '@/types/menu';
+import type { Status } from '@/types/api';
+import type { Menu, CreateMenuRequest, UpdateMenuRequest } from '@/types/menu';
 
 /** 后端菜单类型: 1=目录, 2=菜单, 3=按钮 */
 const typeMap: Record<number, 'DIRECTORY' | 'MENU' | 'BUTTON'> = {
@@ -29,13 +30,9 @@ interface RawMenuVO {
   visible?: number;
   status: number;
   children?: RawMenuVO[];
-  createdAt: string;
-  createdBy?: number;
-  updatedAt: string;
-  updatedBy?: number;
 }
 
-/** 后端响应 → 前端 Menu 类型 */
+/** 后端响应 → 前端 Menu */
 const mapMenu = (raw: RawMenuVO): Menu => ({
   id: raw.id,
   parentId: raw.parentId,
@@ -46,52 +43,47 @@ const mapMenu = (raw: RawMenuVO): Menu => ({
   sort: raw.sortOrder ?? 0,
   type: typeMap[raw.type] ?? 'DIRECTORY',
   permission: raw.permissionCode,
-  status: raw.status === 1 ? 'ACTIVE' : 'INACTIVE',
-  createdAt: raw.createdAt,
-  createdBy: raw.createdBy,
-  updatedAt: raw.updatedAt,
-  updatedBy: raw.updatedBy,
+  status: raw.status === 1 ? ('ENABLED' as Status) : ('DISABLED' as Status),
   children: raw.children?.map(mapMenu),
 });
 
-/** 前端请求 → 后端请求格式 */
-const toBackendMenu = (data: CreateMenuRequest | UpdateMenuRequest) => {
-  const { sort, permission, type, status, ...rest } = data as CreateMenuRequest & UpdateMenuRequest;
-  return {
-    ...rest,
-    ...(sort !== undefined && { sortOrder: sort }),
-    ...(permission !== undefined && { permissionCode: permission }),
-    ...(type !== undefined && { type: reverseTypeMap[type] ?? 1 }),
-    ...(status !== undefined && { status: status === 'ACTIVE' ? 1 : 0 }),
-  };
-};
-
 /**
- * 获取菜单列表（树形结构）
+ * 获取菜单列表（树形结构；后端 /app/menus/tree 不接收过滤参数）
  */
-export const listMenus = (params?: MenuQueryParams): Promise<Menu[]> => {
-  return get<RawMenuVO[]>('/app/menus/tree', { params }).then(items => items.map(mapMenu));
+export const listMenus = (): Promise<Menu[]> => {
+  return get<RawMenuVO[]>('/app/menus/tree').then((items) => items.map(mapMenu));
 };
 
 /**
- * 获取菜单详情
- */
-export const getMenu = (id: number): Promise<Menu> => {
-  return get<RawMenuVO>(`/app/menus/${id}`).then(mapMenu);
-};
-
-/**
- * 创建菜单
+ * 创建菜单（后端 MenuCreateRequest：无 status 字段）
  */
 export const createMenu = (data: CreateMenuRequest): Promise<Menu> => {
-  return post<RawMenuVO>('/app/menus', toBackendMenu(data)).then(mapMenu);
+  return post<RawMenuVO>('/app/menus', {
+    parentId: data.parentId,
+    name: data.name,
+    path: data.path,
+    component: data.component,
+    icon: data.icon,
+    sortOrder: data.sort,
+    type: reverseTypeMap[data.type] ?? 1,
+    permissionCode: data.permission,
+  }).then(mapMenu);
 };
 
 /**
- * 更新菜单
+ * 更新菜单（后端 MenuUpdateRequest：无 parentId 字段）
  */
 export const updateMenu = (id: number, data: UpdateMenuRequest): Promise<Menu> => {
-  return put<RawMenuVO>(`/app/menus/${id}`, toBackendMenu(data)).then(mapMenu);
+  return put<RawMenuVO>(`/app/menus/${id}`, {
+    name: data.name,
+    path: data.path,
+    component: data.component,
+    icon: data.icon,
+    sortOrder: data.sort,
+    type: data.type === undefined ? undefined : reverseTypeMap[data.type] ?? 1,
+    permissionCode: data.permission,
+    status: data.status === undefined ? undefined : data.status === 'ENABLED' ? 1 : 0,
+  }).then(mapMenu);
 };
 
 /**

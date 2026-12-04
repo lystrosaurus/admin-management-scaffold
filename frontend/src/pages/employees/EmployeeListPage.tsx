@@ -1,19 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Typography, Table, Button, Space, Tag, Input, Select, Form, Modal, TreeSelect, message, Popconfirm } from 'antd';
+import { Card, Table, Button, Space, Tag, Input, Select, Form, Modal, TreeSelect, message, Popconfirm } from 'antd';
 import { PlusOutlined, SearchOutlined, ReloadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { listEmployees, createEmployee, updateEmployee, deleteEmployee } from '@/api/employee';
 import { listOrgUnits } from '@/api/orgUnit';
 import type { Employee, CreateEmployeeRequest, UpdateEmployeeRequest, EmployeeQueryParams } from '@/types/employee';
 import type { OrgUnit } from '@/types/orgUnit';
-import type { Status } from '@/types/api';
+import type { EmploymentStatus } from '@/types/api';
 import type { TreeSelectData, TablePagination } from '@/types/components';
 
-const { Title } = Typography;
-
-// 状态映射
+// 状态映射（后端在职状态枚举 ACTIVE / RESIGNED / SUSPENDED）
 const statusMap = {
-  ACTIVE: { label: '启用', color: 'green' },
-  INACTIVE: { label: '停用', color: 'red' },
+  ACTIVE: { label: '在职', color: 'green' },
+  RESIGNED: { label: '离职', color: 'default' },
+  SUSPENDED: { label: '停职', color: 'red' },
 };
 
 /** 员工管理页面 */
@@ -21,6 +20,7 @@ const EmployeeListPage = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const [form] = Form.useForm();
   const [searchForm] = Form.useForm();
@@ -50,8 +50,7 @@ const EmployeeListPage = () => {
         current: data.page,
       }));
     } catch (error) {
-      message.error('加载员工列表失败');
-      console.error('加载员工列表失败:', error);
+      message.error((error as Error).message || '加载员工列表失败');
     } finally {
       setLoading(false);
     }
@@ -70,8 +69,8 @@ const EmployeeListPage = () => {
         }));
       };
       setOrgTreeData(buildTreeData(data));
-    } catch (error) {
-      console.error('加载组织树数据失败:', error);
+    } catch {
+      message.error('加载组织树数据失败');
     }
   }, []);
 
@@ -139,29 +138,36 @@ const EmployeeListPage = () => {
       message.success('删除成功');
       loadEmployees();
     } catch (error) {
-      message.error('删除失败');
-      console.error('删除员工失败:', error);
+      message.error((error as Error).message || '删除失败');
     }
   };
 
   // 提交表单
   const handleSubmit = async () => {
+    let values: UpdateEmployeeRequest & CreateEmployeeRequest;
     try {
-      const values = await form.validateFields();
+      values = await form.validateFields();
+    } catch {
+      // 表单校验失败由字段内联提示，不弹全局错误
+      return;
+    }
+    setSubmitting(true);
+    try {
       if (editingEmployee) {
         // 更新员工
-        await updateEmployee(editingEmployee.id, values as UpdateEmployeeRequest);
+        await updateEmployee(editingEmployee.id, values);
         message.success('更新成功');
       } else {
         // 创建员工
-        await createEmployee(values as CreateEmployeeRequest);
+        await createEmployee(values);
         message.success('创建成功');
       }
       setModalVisible(false);
       loadEmployees();
     } catch (error) {
-      message.error('操作失败');
-      console.error('提交员工表单失败:', error);
+      message.error((error as Error).message || '操作失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -217,8 +223,8 @@ const EmployeeListPage = () => {
       dataIndex: 'status',
       key: 'status',
       width: 80,
-      render: (status: Status) => {
-        const { label, color } = statusMap[status];
+      render: (status: EmploymentStatus) => {
+        const { label, color } = statusMap[status] ?? { label: status, color: 'default' };
         return <Tag color={color}>{label}</Tag>;
       },
     },
@@ -227,7 +233,7 @@ const EmployeeListPage = () => {
       key: 'action',
       width: 150,
       render: (_: unknown, record: Employee) => (
-        <Space size="middle">
+        <Space size="small">
           <Button
             type="link"
             size="small"
@@ -253,14 +259,14 @@ const EmployeeListPage = () => {
   ];
 
   return (
-    <Card>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Title level={3} style={{ margin: 0 }}>员工管理</Title>
+    <Card
+      title="员工管理"
+      extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
           新增员工
         </Button>
-      </div>
-
+      }
+    >
       {/* 搜索表单：后端只认 keyword / employmentStatus / orgId，不再分拆 name / employeeNo / status */}
       <Form form={searchForm} layout="inline" onFinish={handleSearch} style={{ marginBottom: 16 }}>
         <Form.Item name="keyword" label="关键词">
@@ -277,8 +283,9 @@ const EmployeeListPage = () => {
         </Form.Item>
         <Form.Item name="employmentStatus" label="状态">
           <Select placeholder="请选择状态" allowClear style={{ width: 120 }}>
-            <Select.Option value="ACTIVE">启用</Select.Option>
-            <Select.Option value="INACTIVE">停用</Select.Option>
+            <Select.Option value="ACTIVE">在职</Select.Option>
+            <Select.Option value="RESIGNED">离职</Select.Option>
+            <Select.Option value="SUSPENDED">停职</Select.Option>
           </Select>
         </Form.Item>
         <Form.Item>
@@ -317,22 +324,25 @@ const EmployeeListPage = () => {
         open={modalVisible}
         onOk={handleSubmit}
         onCancel={() => setModalVisible(false)}
+        confirmLoading={submitting}
         width={600}
         destroyOnHidden
       >
-        <Form form={form} layout="vertical" initialValues={{ status: 'ACTIVE' }}>
-          <Form.Item
-            name="userId"
-            label="关联用户"
-            rules={[{ required: !editingEmployee, message: '请输入用户ID' }]}
-          >
-            <Input placeholder="请输入用户ID" disabled={!!editingEmployee} />
-          </Form.Item>
+        <Form form={form} layout="vertical">
+          {!editingEmployee && (
+            <Form.Item
+              name="userId"
+              label="关联用户"
+              rules={[{ required: true, message: '请输入用户ID' }]}
+            >
+              <Input placeholder="请输入用户ID" />
+            </Form.Item>
+          )}
           <Form.Item name="name" label="姓名" rules={[{ required: true, message: '请输入姓名' }]}>
             <Input placeholder="请输入姓名" />
           </Form.Item>
           <Form.Item name="employeeNo" label="工号" rules={[{ required: true, message: '请输入工号' }]}>
-            <Input placeholder="请输入工号" />
+            <Input placeholder="请输入工号" disabled={!!editingEmployee} />
           </Form.Item>
           <Form.Item name="orgUnitId" label="所属组织">
             <TreeSelect
@@ -351,12 +361,15 @@ const EmployeeListPage = () => {
           <Form.Item name="phone" label="手机">
             <Input placeholder="请输入手机号" />
           </Form.Item>
-          <Form.Item name="status" label="状态" rules={[{ required: true, message: '请选择状态' }]}>
-            <Select placeholder="请选择状态">
-              <Select.Option value="ACTIVE">启用</Select.Option>
-              <Select.Option value="INACTIVE">停用</Select.Option>
-            </Select>
-          </Form.Item>
+          {editingEmployee && (
+            <Form.Item name="status" label="状态" rules={[{ required: true, message: '请选择状态' }]}>
+              <Select placeholder="请选择状态">
+                <Select.Option value="ACTIVE">在职</Select.Option>
+                <Select.Option value="RESIGNED">离职</Select.Option>
+                <Select.Option value="SUSPENDED">停职</Select.Option>
+              </Select>
+            </Form.Item>
+          )}
         </Form>
       </Modal>
     </Card>

@@ -1,5 +1,6 @@
 import { get, post, put, del } from './client';
-import type { Role, CreateRoleRequest, UpdateRoleRequest, RoleQueryParams } from '@/types/role';
+import type { Status } from '@/types/api';
+import type { Role, CreateRoleRequest, UpdateRoleRequest } from '@/types/role';
 
 /** 后端 RoleResponse / RoleDetailResponse 返回结构 */
 interface RawRoleVO {
@@ -9,47 +10,23 @@ interface RawRoleVO {
   description?: string;
   status: string;
   dataScopeType?: string;
-  sortOrder?: number;
-  createdAt: string;
-  createdBy?: number;
-  updatedAt: string;
-  updatedBy?: number;
 }
 
-/** 后端响应 → 前端 Role 类型 */
+/** 后端响应 → 前端 Role（status 直接沿用后端枚举值） */
 const mapRole = (raw: RawRoleVO): Role => ({
   id: raw.id,
   code: raw.code,
   name: raw.name,
   description: raw.description,
-  status: raw.status === 'ENABLED' ? 'ACTIVE' : 'INACTIVE',
-  createdAt: raw.createdAt,
-  createdBy: raw.createdBy,
-  updatedAt: raw.updatedAt,
-  updatedBy: raw.updatedBy,
+  status: raw.status as Status,
+  dataScopeType: raw.dataScopeType,
 });
-
-/** 前端请求 → 后端请求格式（创建） */
-const toBackendCreate = (data: CreateRoleRequest) => ({
-  code: data.code,
-  name: data.name,
-  description: data.description,
-});
-
-/** 前端请求 → 后端请求格式（更新） */
-const toBackendUpdate = (data: UpdateRoleRequest) => {
-  const result: Record<string, unknown> = {};
-  if (data.name !== undefined) result.name = data.name;
-  if (data.description !== undefined) result.description = data.description;
-  if (data.status !== undefined) result.status = data.status === 'ACTIVE' ? 'ENABLED' : 'DISABLED';
-  return result;
-};
 
 /**
- * 获取角色列表（不分页）
+ * 获取角色列表（后端返回全量数组，不支持过滤参数）
  */
-export const listRoles = (params?: RoleQueryParams): Promise<Role[]> => {
-  return get<RawRoleVO[]>('/app/roles', { params }).then(items => items.map(mapRole));
+export const listRoles = (): Promise<Role[]> => {
+  return get<RawRoleVO[]>('/app/roles').then((items) => items.map(mapRole));
 };
 
 /**
@@ -60,17 +37,29 @@ export const getRole = (id: number): Promise<Role> => {
 };
 
 /**
- * 创建角色
+ * 创建角色（后端 RoleCreateRequest 不接收 status）
  */
 export const createRole = (data: CreateRoleRequest): Promise<Role> => {
-  return post<RawRoleVO>('/app/roles', toBackendCreate(data)).then(mapRole);
+  return post<RawRoleVO>('/app/roles', {
+    code: data.code,
+    name: data.name,
+    description: data.description,
+    sortOrder: data.sortOrder,
+    dataScopeType: data.dataScopeType,
+  }).then(mapRole);
 };
 
 /**
  * 更新角色
  */
 export const updateRole = (id: number, data: UpdateRoleRequest): Promise<Role> => {
-  return put<RawRoleVO>(`/app/roles/${id}`, toBackendUpdate(data)).then(mapRole);
+  return put<RawRoleVO>(`/app/roles/${id}`, {
+    name: data.name,
+    description: data.description,
+    sortOrder: data.sortOrder,
+    status: data.status,
+    dataScopeType: data.dataScopeType,
+  }).then(mapRole);
 };
 
 /**
@@ -81,8 +70,8 @@ export const deleteRole = (id: number): Promise<void> => {
 };
 
 /**
- * 分配权限给角色
+ * 分配权限给角色（后端接收 List<Long>，调用方需过滤树形分组节点）
  */
 export const assignPermissions = (roleId: number, permissionIds: number[]): Promise<void> => {
-  return post<void>(`/app/roles/${roleId}/permissions`, { permissionIds });
+  return post<void>(`/app/roles/${roleId}/permissions`, permissionIds);
 };

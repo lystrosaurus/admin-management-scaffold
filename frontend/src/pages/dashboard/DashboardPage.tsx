@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, Row, Col, Statistic, Button, Space, Typography, List, Spin, message } from 'antd';
+import { Card, Row, Col, Statistic, Button, Space, Typography, List, Spin, Alert } from 'antd';
 import {
   UserOutlined,
   KeyOutlined,
@@ -26,7 +26,7 @@ const quickLinks = [
 /** 系统信息 */
 const systemInfoItems = [
   { label: '版本号', value: 'v1.0.0', icon: <RocketOutlined /> },
-  { label: '技术栈', value: 'React 19 + Spring Boot 4 + Ant Design 6', icon: <CodeOutlined /> },
+  { label: '技术栈', value: 'React 19 + Spring Boot 4 + Ant Design 5', icon: <CodeOutlined /> },
 ];
 
 /** 仪表盘页面 */
@@ -39,13 +39,35 @@ const DashboardPage = () => {
     orgUnitCount: 0,
   });
   const [loading, setLoading] = useState(true);
+  // 统计加载失败时不能静默展示 0，要明确告知并可重试
+  const [failed, setFailed] = useState(false);
+  // 重试计数：变化即重新触发加载
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    getDashboardStats()
-      .then(setStats)
-      .catch(() => message.error('加载统计数据失败'))
-      .finally(() => setLoading(false));
-  }, []);
+    let ignore = false;
+    void (async () => {
+      try {
+        const data = await getDashboardStats();
+        if (!ignore) {
+          setStats(data);
+          setFailed(false);
+        }
+      } catch {
+        if (!ignore) setFailed(true);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  };
 
   return (
     <div>
@@ -60,6 +82,19 @@ const DashboardPage = () => {
       </Card>
 
       {/* 统计卡片 */}
+      {failed && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="统计数据加载失败"
+          action={
+            <Button size="small" onClick={handleRetry}>
+              重试
+            </Button>
+          }
+        />
+      )}
       <Spin spinning={loading}>
         <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
           <Col xs={24} sm={12} lg={6}>

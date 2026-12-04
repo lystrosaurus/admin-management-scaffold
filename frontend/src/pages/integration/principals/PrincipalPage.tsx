@@ -77,6 +77,7 @@ const PrincipalPage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取外部主体列表
@@ -129,8 +130,8 @@ const PrincipalPage = () => {
     setLoading(true);
     setCurrent(1);
     setSearchParams({
-      sourceId: form.getFieldValue('searchSourceId'),
-      linkStatus: form.getFieldValue('searchLinkStatus'),
+      sourceId: searchForm.getFieldValue('searchSourceId'),
+      linkStatus: searchForm.getFieldValue('searchLinkStatus'),
     });
   };
 
@@ -139,7 +140,7 @@ const PrincipalPage = () => {
    */
   const handleReset = () => {
     setLoading(true);
-    form.resetFields(['searchSourceId', 'searchLinkStatus']);
+    searchForm.resetFields(['searchSourceId', 'searchLinkStatus']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -148,6 +149,7 @@ const PrincipalPage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -353,9 +355,16 @@ const PrincipalPage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="外部主体"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增外部主体
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchSourceId">
           <Select
             placeholder="外部系统"
@@ -383,13 +392,6 @@ const PrincipalPage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增外部主体
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table

@@ -4,6 +4,7 @@ import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { FeishuIcon, WeComIcon, WechatIcon } from '@/components/OAuthIcons';
 import { useAuthStore } from '@/stores/authStore';
+import { getAuthorizeUrl } from '@/api/oauth';
 import type { FormProps } from 'antd';
 import './LoginPage.css';
 
@@ -16,11 +17,11 @@ interface LoginFormValues {
   remember: boolean;
 }
 
-/** OAuth 三方登录提供方配置 */
+/** OAuth 三方登录提供方配置（编码需与后端 auth_provider.code 一致） */
 const oauthProviders = [
-  { key: 'feishu', name: '飞书', color: '#00D6B9', icon: <FeishuIcon size={22} /> },
-  { key: 'wecom', name: '企业微信', color: '#07C160', icon: <WeComIcon size={22} /> },
-  { key: 'wechat', name: '微信', color: '#07C160', icon: <WechatIcon size={22} /> },
+  { key: 'LARK', name: '飞书', color: '#00D6B9', icon: <FeishuIcon size={22} /> },
+  { key: 'WECOM', name: '企业微信', color: '#07C160', icon: <WeComIcon size={22} /> },
+  { key: 'WECHAT', name: '微信', color: '#07C160', icon: <WechatIcon size={22} /> },
 ];
 
 /**
@@ -59,10 +60,14 @@ const LoginPage = () => {
     }
   };
 
-  /** OAuth 登录跳转 */
-  const handleOAuthLogin = (provider: string) => {
-    // 使用 window.open 跳转到 OAuth 授权页面，避免直接修改 window.location
-    window.open(`/api/public/oauth/${provider}/authorize`, '_self');
+  /** OAuth 登录跳转：先向后端申请授权 URL，再整页跳转到提供商 */
+  const handleOAuthLogin = async (provider: string) => {
+    try {
+      const { url } = await getAuthorizeUrl(provider, 'login');
+      window.location.assign(url);
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '获取授权链接失败');
+    }
   };
 
   return (

@@ -43,7 +43,7 @@ const FileManagePage = () => {
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [searchParams, setSearchParams] = useState<{ originalName?: string; bizType?: string }>({});
+  const [searchParams, setSearchParams] = useState<{ filename?: string; bizType?: string }>({});
   const [uploading, setUploading] = useState(false);
   const [bizType, setBizType] = useState<string>('GENERAL');
 
@@ -93,7 +93,7 @@ const FileManagePage = () => {
   const handleSearch = (originalName: string) => {
     setLoading(true);
     setCurrent(1);
-    setSearchParams({ originalName: originalName || undefined, bizType });
+    setSearchParams({ filename: originalName || undefined, bizType });
   };
 
   const handleReset = () => {
@@ -208,7 +208,7 @@ const FileManagePage = () => {
   ];
 
   return (
-    <Card>
+    <Card title="文件管理">
       <Space style={{ marginBottom: 16 }} wrap>
         <Select
           value={bizType}
@@ -252,6 +252,7 @@ const FileManagePage = () => {
           showTotal: (t) => `共 ${t} 条`,
         }}
         onChange={handleTableChange}
+        scroll={{ x: 1000 }}
       />
     </Card>
   );

@@ -19,17 +19,18 @@ import type { User, CreateUserRequest, UpdateUserRequest, UserQueryParams } from
 import type { Status } from '@/types/api';
 import dayjs from 'dayjs';
 
-/** 状态选项 */
+/** 状态选项（后端枚举 ENABLED / DISABLED） */
 const statusOptions = [
-  { label: '启用', value: 'ACTIVE' },
-  { label: '禁用', value: 'INACTIVE' },
+  { label: '启用', value: 'ENABLED' },
+  { label: '禁用', value: 'DISABLED' },
 ];
 
 /** 用户管理页面 */
 const UserListPage = () => {
   // 列表数据
   const [dataSource, setDataSource] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
+  // 首屏即有加载态，避免请求返回前先闪一帧“暂无数据”
+  const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -45,6 +46,7 @@ const UserListPage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取用户列表
@@ -91,11 +93,12 @@ const UserListPage = () => {
    * 处理搜索
    */
   const handleSearch = () => {
+    setLoading(true);
     setCurrent(1);
     setSearchParams({
-      username: form.getFieldValue('searchUsername'),
-      nickname: form.getFieldValue('searchNickname'),
-      status: form.getFieldValue('searchStatus'),
+      username: searchForm.getFieldValue('searchUsername'),
+      keyword: searchForm.getFieldValue('searchKeyword'),
+      status: searchForm.getFieldValue('searchStatus'),
     });
   };
 
@@ -103,7 +106,8 @@ const UserListPage = () => {
    * 处理重置
    */
   const handleReset = () => {
-    form.resetFields(['searchUsername', 'searchNickname', 'searchStatus']);
+    setLoading(true);
+    searchForm.resetFields(['searchUsername', 'searchKeyword', 'searchStatus']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -112,6 +116,7 @@ const UserListPage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -181,7 +186,6 @@ const UserListPage = () => {
           password: values.password,
           email: values.email,
           phone: values.phone,
-          status: values.status,
         };
         await createUser(createData);
         message.success('创建成功');
@@ -204,8 +208,8 @@ const UserListPage = () => {
    * 渲染状态标签
    */
   const renderStatusTag = (status: Status) => {
-    const color = status === 'ACTIVE' ? 'green' : 'red';
-    const text = status === 'ACTIVE' ? '启用' : '禁用';
+    const color = status === 'ENABLED' ? 'green' : 'red';
+    const text = status === 'ENABLED' ? '启用' : '禁用';
     return <Tag color={color}>{text}</Tag>;
   };
 
@@ -278,14 +282,21 @@ const UserListPage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="用户管理"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增用户
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchUsername">
           <Input placeholder="用户名" allowClear style={{ width: 150 }} />
         </Form.Item>
-        <Form.Item name="searchNickname">
-          <Input placeholder="昵称" allowClear style={{ width: 150 }} />
+        <Form.Item name="searchKeyword">
+          <Input placeholder="用户名 / 昵称关键词" allowClear style={{ width: 180 }} />
         </Form.Item>
         <Form.Item name="searchStatus">
           <Select
@@ -306,13 +317,6 @@ const UserListPage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增用户
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table
@@ -344,7 +348,6 @@ const UserListPage = () => {
         <Form
           form={form}
           layout="vertical"
-          initialValues={{ status: 'ACTIVE' }}
         >
           <Form.Item
             name="username"
@@ -385,9 +388,11 @@ const UserListPage = () => {
           <Form.Item name="phone" label="手机">
             <Input placeholder="请输入手机号" />
           </Form.Item>
-          <Form.Item name="status" label="状态">
-            <Select options={statusOptions} />
-          </Form.Item>
+          {editingUser && (
+            <Form.Item name="status" label="状态">
+              <Select options={statusOptions} />
+            </Form.Item>
+          )}
         </Form>
       </Modal>
     </Card>

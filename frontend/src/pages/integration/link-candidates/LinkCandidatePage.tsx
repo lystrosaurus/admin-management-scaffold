@@ -84,6 +84,7 @@ const LinkCandidatePage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -216,14 +217,14 @@ const LinkCandidatePage = () => {
   ];
 
   return (
-    <Card>
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
+    <Card
+      title="身份匹配"
+      extra={
         <Button icon={<ReloadOutlined />} onClick={fetchCandidates}>
           刷新
         </Button>
-      </div>
-
+      }
+    >
       {/* 表格 */}
       <Table
         rowKey="id"

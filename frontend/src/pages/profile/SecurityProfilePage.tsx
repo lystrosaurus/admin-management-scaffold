@@ -121,7 +121,7 @@ const SecurityProfilePage = () => {
    */
   const handleBind = async (provider: string) => {
     try {
-      const { url } = await getAuthorizeUrl(provider);
+      const { url } = await getAuthorizeUrl(provider, 'bind');
       window.location.assign(url);
     } catch (error) {
       message.error((error as Error).message || '获取授权链接失败');
@@ -195,7 +195,7 @@ const SecurityProfilePage = () => {
             isBound ? (
               <Text type="secondary">
                 账号：{account!.nickname || account!.providerUserId} ·
-                上次登录：{account!.lastLoginAt ? dayjs(account!.lastLoginAt).format('YYYY-MM-DD HH:mm') : '-'}
+                上次登录：{account!.lastLoginAt ? dayjs(account!.lastLoginAt).format('YYYY-MM-DD HH:mm:ss') : '-'}
               </Text>
             ) : (
               <Text type="secondary">未绑定{config.name}账户</Text>

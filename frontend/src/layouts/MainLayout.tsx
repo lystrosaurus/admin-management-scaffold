@@ -86,7 +86,7 @@ const MainLayout = () => {
   const location = useLocation();
   const { token: themeToken } = theme.useToken();
 
-  const clearAuth = useAuthStore((s) => s.clearAuth);
+  const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
 
   /** 当前显示的用户名：优先取 user profile，否则取默认值 */
@@ -114,12 +114,14 @@ const MainLayout = () => {
         label: '退出登录',
         danger: true,
         onClick: () => {
-          clearAuth();
-          navigate('/login', { replace: true });
+          // 必须调用服务端登出，否则会话在 token 有效期内仍然成立
+          void logout()
+            .catch(() => undefined)
+            .finally(() => navigate('/login', { replace: true }));
         },
       },
     ],
-    [navigate, clearAuth],
+    [navigate, logout],
   );
 
   /** 菜单点击事件：导航到对应路由 */

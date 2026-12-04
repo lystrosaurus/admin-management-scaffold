@@ -60,6 +60,7 @@ const SourcePage = () => {
 
   // 表单
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
 
   /**
    * 获取身份源列表
@@ -112,8 +113,8 @@ const SourcePage = () => {
     setLoading(true);
     setCurrent(1);
     setSearchParams({
-      name: form.getFieldValue('searchName'),
-      code: form.getFieldValue('searchCode'),
+      name: searchForm.getFieldValue('searchName'),
+      code: searchForm.getFieldValue('searchCode'),
     });
   };
 
@@ -122,7 +123,7 @@ const SourcePage = () => {
    */
   const handleReset = () => {
     setLoading(true);
-    form.resetFields(['searchName', 'searchCode']);
+    searchForm.resetFields(['searchName', 'searchCode']);
     setCurrent(1);
     setSearchParams({});
   };
@@ -131,6 +132,7 @@ const SourcePage = () => {
    * 处理分页变化
    */
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -322,9 +324,16 @@ const SourcePage = () => {
   ];
 
   return (
-    <Card>
+    <Card
+      title="外部身份源"
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增身份源
+        </Button>
+      }
+    >
       {/* 搜索栏 */}
-      <Form form={form} layout="inline" style={{ marginBottom: 16 }}>
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="searchName">
           <Input placeholder="系统名称" allowClear style={{ width: 150 }} />
         </Form.Item>
@@ -342,13 +351,6 @@ const SourcePage = () => {
           </Space>
         </Form.Item>
       </Form>
-
-      {/* 工具栏 */}
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增身份源
-        </Button>
-      </div>
 
       {/* 表格 */}
       <Table

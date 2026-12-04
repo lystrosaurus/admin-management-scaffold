@@ -1,12 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Card, Typography, Table, Button, Space, Tag, Input, Select, Form, Modal, TreeSelect, InputNumber, message, Popconfirm } from 'antd';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Card, Table, Button, Space, Tag, Input, Select, Form, Modal, TreeSelect, InputNumber, message, Popconfirm } from 'antd';
 import { PlusOutlined, SearchOutlined, ReloadOutlined, EditOutlined, DeleteOutlined, FolderOutlined, MenuOutlined, AppstoreOutlined } from '@ant-design/icons';
 import { listMenus, createMenu, updateMenu, deleteMenu } from '@/api/menu';
 import type { Menu, CreateMenuRequest, UpdateMenuRequest, MenuQueryParams } from '@/types/menu';
 import type { Status } from '@/types/api';
 import type { TreeSelectData } from '@/types/components';
-
-const { Title } = Typography;
 
 // 菜单类型映射
 const menuTypeMap = {
@@ -15,28 +13,45 @@ const menuTypeMap = {
   BUTTON: { label: '按钮', color: 'orange', icon: <AppstoreOutlined /> },
 };
 
-// 状态映射
+// 状态映射（后端菜单状态为数字 1/0，api 层已转换为 ENABLED/DISABLED）
 const statusMap = {
-  ACTIVE: { label: '启用', color: 'green' },
-  INACTIVE: { label: '停用', color: 'red' },
+  ENABLED: { label: '启用', color: 'green' },
+  DISABLED: { label: '禁用', color: 'red' },
 };
+
+/** 本地树过滤：命中子节点时保留父链 */
+const filterTree = (list: Menu[], filters: MenuQueryParams): Menu[] =>
+  list
+    .map((menu) => ({
+      ...menu,
+      children: menu.children ? filterTree(menu.children, filters) : undefined,
+    }))
+    .filter(
+      (menu) =>
+        !!menu.children?.length ||
+        ((!filters.name || menu.name.includes(filters.name)) &&
+          (!filters.type || menu.type === filters.type) &&
+          (!filters.status || menu.status === filters.status)),
+    );
 
 /** 菜单管理页面 */
 const MenuListPage = () => {
-  const [menus, setMenus] = useState<Menu[]>([]);
+  const [allMenus, setAllMenus] = useState<Menu[]>([]);
+  const [filters, setFilters] = useState<MenuQueryParams>({});
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
   const [form] = Form.useForm();
   const [searchForm] = Form.useForm();
   const [treeData, setTreeData] = useState<TreeSelectData[]>([]);
 
-  // 加载菜单列表
-  const loadMenus = useCallback(async (params?: MenuQueryParams) => {
+  // 加载菜单列表（后端 /app/menus/tree 不接收过滤参数）
+  const loadMenus = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await listMenus(params);
-      setMenus(data);
+      const data = await listMenus();
+      setAllMenus(data);
       // 构建树形数据，用于TreeSelect
       const buildTreeData = (menus: Menu[]): TreeSelectData[] => {
         return menus.map(menu => ({
@@ -47,8 +62,7 @@ const MenuListPage = () => {
       };
       setTreeData(buildTreeData(data));
     } catch (error) {
-      message.error('加载菜单列表失败');
-      console.error('加载菜单列表失败:', error);
+      message.error((error as Error).message || '加载菜单列表失败');
     } finally {
       setLoading(false);
     }
@@ -62,16 +76,19 @@ const MenuListPage = () => {
     initializeData();
   }, [loadMenus]);
 
-  // 搜索
+  // 搜索（本地过滤）
   const handleSearch = (values: MenuQueryParams) => {
-    loadMenus(values);
+    setFilters(values);
   };
 
   // 重置搜索
   const handleReset = () => {
     searchForm.resetFields();
-    loadMenus();
+    setFilters({});
   };
+
+  // 显示数据：本地过滤后的树
+  const menus = useMemo(() => filterTree(allMenus, filters), [allMenus, filters]);
 
   // 新增菜单
   const handleAdd = (parentId?: number) => {
@@ -107,29 +124,36 @@ const MenuListPage = () => {
       message.success('删除成功');
       loadMenus();
     } catch (error) {
-      message.error('删除失败');
-      console.error('删除菜单失败:', error);
+      message.error((error as Error).message || '删除失败');
     }
   };
 
   // 提交表单
   const handleSubmit = async () => {
+    let values: UpdateMenuRequest & CreateMenuRequest;
     try {
-      const values = await form.validateFields();
+      values = await form.validateFields();
+    } catch {
+      // 表单校验失败由字段内联提示，不弹全局错误
+      return;
+    }
+    setSubmitting(true);
+    try {
       if (editingMenu) {
-        // 更新菜单
-        await updateMenu(editingMenu.id, values as UpdateMenuRequest);
+        // 更新菜单（后端 MenuUpdateRequest 不接收 parentId）
+        await updateMenu(editingMenu.id, values);
         message.success('更新成功');
       } else {
-        // 创建菜单
-        await createMenu(values as CreateMenuRequest);
+        // 创建菜单（后端 MenuCreateRequest 不接收 status）
+        await createMenu(values);
         message.success('创建成功');
       }
       setModalVisible(false);
       loadMenus();
     } catch (error) {
-      message.error('操作失败');
-      console.error('提交菜单表单失败:', error);
+      message.error((error as Error).message || '操作失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -194,7 +218,7 @@ const MenuListPage = () => {
       key: 'action',
       width: 200,
       render: (_: unknown, record: Menu) => (
-        <Space size="middle">
+        <Space size="small">
           <Button
             type="link"
             size="small"
@@ -228,14 +252,14 @@ const MenuListPage = () => {
   ];
 
   return (
-    <Card>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Title level={3} style={{ margin: 0 }}>菜单管理</Title>
+    <Card
+      title="菜单管理"
+      extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleAdd()}>
           新增菜单
         </Button>
-      </div>
-
+      }
+    >
       {/* 搜索表单 */}
       <Form form={searchForm} layout="inline" onFinish={handleSearch} style={{ marginBottom: 16 }}>
         <Form.Item name="name" label="菜单名称">
@@ -250,8 +274,8 @@ const MenuListPage = () => {
         </Form.Item>
         <Form.Item name="status" label="状态">
           <Select placeholder="请选择状态" allowClear style={{ width: 120 }}>
-            <Select.Option value="ACTIVE">启用</Select.Option>
-            <Select.Option value="INACTIVE">停用</Select.Option>
+            <Select.Option value="ENABLED">启用</Select.Option>
+            <Select.Option value="DISABLED">禁用</Select.Option>
           </Select>
         </Form.Item>
         <Form.Item>
@@ -283,18 +307,21 @@ const MenuListPage = () => {
         open={modalVisible}
         onOk={handleSubmit}
         onCancel={() => setModalVisible(false)}
+        confirmLoading={submitting}
         width={600}
         destroyOnHidden
       >
-        <Form form={form} layout="vertical" initialValues={{ status: 'ACTIVE', sort: 0 }}>
-          <Form.Item name="parentId" label="上级菜单">
-            <TreeSelect
-              treeData={treeData}
-              placeholder="请选择上级菜单（可选）"
-              allowClear
-              treeDefaultExpandAll
-            />
-          </Form.Item>
+        <Form form={form} layout="vertical" initialValues={{ sort: 0 }}>
+          {!editingMenu && (
+            <Form.Item name="parentId" label="上级菜单">
+              <TreeSelect
+                treeData={treeData}
+                placeholder="请选择上级菜单（可选）"
+                allowClear
+                treeDefaultExpandAll
+              />
+            </Form.Item>
+          )}
           <Form.Item name="name" label="菜单名称" rules={[{ required: true, message: '请输入菜单名称' }]}>
             <Input placeholder="请输入菜单名称" />
           </Form.Item>
@@ -352,12 +379,14 @@ const MenuListPage = () => {
           <Form.Item name="sort" label="排序">
             <InputNumber min={0} max={9999} style={{ width: '100%' }} />
           </Form.Item>
-          <Form.Item name="status" label="状态" rules={[{ required: true, message: '请选择状态' }]}>
-            <Select placeholder="请选择状态">
-              <Select.Option value="ACTIVE">启用</Select.Option>
-              <Select.Option value="INACTIVE">停用</Select.Option>
-            </Select>
-          </Form.Item>
+          {editingMenu && (
+            <Form.Item name="status" label="状态" rules={[{ required: true, message: '请选择状态' }]}>
+              <Select placeholder="请选择状态">
+                <Select.Option value="ENABLED">启用</Select.Option>
+                <Select.Option value="DISABLED">禁用</Select.Option>
+              </Select>
+            </Form.Item>
+          )}
         </Form>
       </Modal>
     </Card>

@@ -34,9 +34,14 @@ export interface IdParam {
 }
 
 /**
- * 通用状态枚举
+ * 通用状态枚举（与后端 ENABLED/DISABLED 保持一致）
  */
-export type Status = 'ACTIVE' | 'INACTIVE';
+export type Status = 'ENABLED' | 'DISABLED';
+
+/**
+ * 员工在职状态（后端 EmployeeUpdateRequest 取值）
+ */
+export type EmploymentStatus = 'ACTIVE' | 'RESIGNED' | 'SUSPENDED';
 
 /**
  * 通用排序参数

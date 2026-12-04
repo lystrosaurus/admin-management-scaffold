@@ -2,9 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   Descriptions,
-  Statistic,
   Button,
-  Space,
   Tag,
   message,
   Spin,
@@ -62,18 +60,6 @@ const SystemStatusPage = () => {
         </Button>
       }
     >
-      <Space size={32} wrap style={{ marginBottom: 24 }}>
-        <Statistic title="应用名" value={info?.name ?? '-'} />
-        <Statistic title="版本" value={info?.version ?? '-'} />
-        <Statistic title="Java 版本" value={info?.javaVersion ?? '-'} />
-        <Statistic
-          title="运行状态"
-          valueRender={() =>
-            info ? <Tag color={statusColor}>{info.status}</Tag> : '-'
-          }
-        />
-      </Space>
-
       <Spin spinning={loading}>
         <Descriptions bordered column={2}>
         <Descriptions.Item label="应用名">{info?.name ?? '-'}</Descriptions.Item>

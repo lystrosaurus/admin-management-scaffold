@@ -52,19 +52,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   /**
    * 登录
+   *
+   * <p>登录成功以 profile 拉取成功为准：profile 失败说明该会话不可用，必须回滚 token 与状态，
+   * 否则会留下「有 token、无权限上下文」的半登录态。
    */
   login: async (username: string, password: string) => {
     set({ loading: true });
     try {
       const response = await authApi.login({ username, password });
-      // 保存 token
+      // 先保存 token 以便 fetchProfile 携带凭证，此时尚不算已认证
       setToken(response.accessToken);
       set({
         token: response.accessToken,
-        isAuthenticated: true,
+        isAuthenticated: false,
       });
-      // 登录成功后获取用户完整资料
-      await get().fetchProfile();
+      try {
+        await get().fetchProfile();
+      } catch (error) {
+        get().clearAuth();
+        throw error;
+      }
+      set({ isAuthenticated: true });
     } finally {
       set({ loading: false });
     }

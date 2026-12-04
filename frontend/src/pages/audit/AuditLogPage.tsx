@@ -30,7 +30,8 @@ interface LogTableProps<T> {
 
 const LogTable = <T extends { id: number }>({ fetcher, columns }: LogTableProps<T>) => {
   const [dataSource, setDataSource] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  // 首屏即有加载态，避免请求返回前先闪一帧“暂无数据”
+  const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -64,21 +65,25 @@ const LogTable = <T extends { id: number }>({ fetcher, columns }: LogTableProps<
 
   const handleSearch = () => {
     const range = form.getFieldValue('timeRange') as [Dayjs, Dayjs] | undefined;
+    setLoading(true);
     setCurrent(1);
+    // 后端 LocalDateTime 不接受 ISO(UTC, Z) 字符串，统一 yyyy-MM-ddTHH:mm:ss
     setSearchParams({
       username: form.getFieldValue('username') || undefined,
-      startTime: range?.[0] ? range[0].toISOString() : undefined,
-      endTime: range?.[1] ? range[1].toISOString() : undefined,
+      start: range?.[0] ? range[0].format('YYYY-MM-DDTHH:mm:ss') : undefined,
+      end: range?.[1] ? range[1].format('YYYY-MM-DDTHH:mm:ss') : undefined,
     });
   };
 
   const handleReset = () => {
+    setLoading(true);
     form.resetFields();
     setCurrent(1);
     setSearchParams({});
   };
 
   const handleTableChange = (pagination: TablePaginationConfig) => {
+    setLoading(true);
     setCurrent(pagination.current || 1);
     setPageSize(pagination.pageSize || 10);
   };
@@ -173,7 +178,7 @@ const operationColumns: TableColumnsType<OperationLog> = [
  */
 const AuditLogPage = () => {
   return (
-    <Card>
+    <Card title="审计日志">
       <Tabs
         defaultActiveKey="login"
         items={[

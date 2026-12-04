@@ -1,6 +1,12 @@
 import { get, post, put, del } from './client';
 import type { PageResult } from '@/types/api';
-import type { User, CreateUserRequest, UpdateUserRequest, UserQueryParams } from '@/types/user';
+import type {
+  User,
+  UserStatus,
+  CreateUserRequest,
+  UpdateUserRequest,
+  UserQueryParams,
+} from '@/types/user';
 
 /** 后端 UserResponse / UserDetailResponse 返回结构 */
 interface RawUserVO {
@@ -12,16 +18,10 @@ interface RawUserVO {
   avatar?: string;
   status: string;
   lastLoginAt?: string;
-  createdAt: string;
-  createdBy?: number;
-  updatedAt: string;
-  updatedBy?: number;
+  createdAt?: string;
 }
 
-/**
- * 后端 UserVO → 前端 User 类型映射
- * status: 'ENABLED' → 'ACTIVE', 'DISABLED' → 'INACTIVE'
- */
+/** 后端 UserVO → 前端 User（status 直接沿用后端枚举值） */
 const mapUser = (raw: RawUserVO): User => ({
   id: raw.id,
   username: raw.username,
@@ -29,19 +29,10 @@ const mapUser = (raw: RawUserVO): User => ({
   email: raw.email,
   phone: raw.phone,
   avatar: raw.avatar,
-  status: raw.status === 'ENABLED' ? 'ACTIVE' : 'INACTIVE',
+  status: raw.status as UserStatus,
   lastLoginAt: raw.lastLoginAt,
   createdAt: raw.createdAt,
-  createdBy: raw.createdBy,
-  updatedAt: raw.updatedAt,
-  updatedBy: raw.updatedBy,
 });
-
-/**
- * 前端 status → 后端 status 映射
- */
-const toBackendStatus = (status?: string): string | undefined =>
-  status === 'ACTIVE' ? 'ENABLED' : status === 'INACTIVE' ? 'DISABLED' : status;
 
 /**
  * 获取用户列表（分页）
@@ -63,10 +54,7 @@ export const getUser = async (id: number): Promise<User> => {
  * 创建用户
  */
 export const createUser = async (data: CreateUserRequest): Promise<User> => {
-  const raw = await post<RawUserVO>('/app/users', {
-    ...data,
-    status: toBackendStatus(data.status),
-  });
+  const raw = await post<RawUserVO>('/app/users', data);
   return mapUser(raw);
 };
 
@@ -74,10 +62,7 @@ export const createUser = async (data: CreateUserRequest): Promise<User> => {
  * 更新用户
  */
 export const updateUser = async (id: number, data: UpdateUserRequest): Promise<User> => {
-  const raw = await put<RawUserVO>(`/app/users/${id}`, {
-    ...data,
-    status: toBackendStatus(data.status),
-  });
+  const raw = await put<RawUserVO>(`/app/users/${id}`, data);
   return mapUser(raw);
 };
 

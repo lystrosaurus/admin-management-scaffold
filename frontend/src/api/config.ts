@@ -1,5 +1,5 @@
 import { get, post, put, del } from './client';
-import type { PageResult } from '@/types/api';
+import type { PageResult, Status } from '@/types/api';
 import type {
   ConfigItemVO,
   ConfigItemCreateDTO,
@@ -15,12 +15,10 @@ interface RawConfigItemVO {
   configType: string;
   description?: string;
   status: string;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 /**
- * 后端 ConfigItemVO → 前端 ConfigItemVO 类型映射
+ * 后端 ConfigItemVO → 前端 ConfigItemVO 类型映射（status 直接沿用后端枚举值）
  */
 const mapConfigItem = (raw: RawConfigItemVO): ConfigItemVO => ({
   id: raw.id,
@@ -28,9 +26,7 @@ const mapConfigItem = (raw: RawConfigItemVO): ConfigItemVO => ({
   configValue: raw.configValue,
   configType: raw.configType,
   description: raw.description,
-  status: raw.status,
-  createdAt: raw.createdAt,
-  updatedAt: raw.updatedAt,
+  status: raw.status as Status,
 });
 
 /**
