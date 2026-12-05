@@ -37,8 +37,7 @@ class LoginAuditListenerTest {
   void should_record_success_log_from_password_event() {
     LocalDateTime occurredAt = LocalDateTime.of(2025, 1, 1, 10, 0);
 
-    listener.onLoginSucceeded(
-        new LoginSucceeded(7L, "PASSWORD", null, "10.0.0.1", "Chrome", occurredAt));
+    listener.onLoginSucceeded(new LoginSucceeded(7L, "PASSWORD", "10.0.0.1", "Chrome", occurredAt));
 
     ArgumentCaptor<LoginLog> captor = ArgumentCaptor.forClass(LoginLog.class);
     verify(loginLogRepository).save(captor.capture());
@@ -51,25 +50,6 @@ class LoginAuditListenerTest {
     assertEquals("Chrome", saved.userAgent());
     assertEquals("SUCCESS", saved.status());
     assertNull(saved.failureReason());
-    assertEquals(occurredAt, saved.loginAt());
-  }
-
-  @Test
-  @DisplayName("OAuth 登录事件应保留提供方编码且忽略空 IP/UA")
-  void should_record_success_log_from_oauth_event() {
-    LocalDateTime occurredAt = LocalDateTime.of(2025, 1, 1, 11, 0);
-
-    listener.onLoginSucceeded(new LoginSucceeded(9L, "OAUTH", "LARK", null, null, occurredAt));
-
-    ArgumentCaptor<LoginLog> captor = ArgumentCaptor.forClass(LoginLog.class);
-    verify(loginLogRepository).save(captor.capture());
-    LoginLog saved = captor.getValue();
-    assertEquals(9L, saved.userId());
-    assertEquals("OAUTH", saved.loginType());
-    assertEquals("LARK", saved.providerCode());
-    assertNull(saved.ipAddress());
-    assertNull(saved.userAgent());
-    assertEquals("SUCCESS", saved.status());
     assertEquals(occurredAt, saved.loginAt());
   }
 

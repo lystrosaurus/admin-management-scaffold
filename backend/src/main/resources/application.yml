@@ -50,13 +50,7 @@ auth:
   default-deny:
     enabled: true
 
-# OAuth 回调白名单：浏览器实际访问源（前端 dev server 端口）
-# 授权时传入的 redirectBase 必须命中该白名单，否则拒绝，防止开放重定向/授权码劫持。
 app:
-  oauth:
-    # 未显式传入 redirectBase 时的回退来源（也是白名单成员）
-    redirect-uri: ${OAUTH_REDIRECT_BASE:http://localhost:3000}
-    redirect-whitelist: ${OAUTH_REDIRECT_WHITELIST:http://localhost:3000,http://localhost:3100,http://localhost:3200}
   web:
     # 受信代理网段（逗号分隔，支持 CIDR）。为空表示不信任任何代理头，
     # 客户端 IP 一律取 remoteAddr，避免 X-Forwarded-For 被伪造后绕过限流或污染审计日志。

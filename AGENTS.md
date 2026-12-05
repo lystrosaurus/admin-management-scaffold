@@ -115,7 +115,7 @@ admin-scaffold/
 ```text
 io.github.lystrosaurus.admin
   shared                 ApiResponse/ErrorCode/BusinessException、分页、缓存、锁、持久化基类、全局异常处理
-  auth                   登录、登出、JWT、当前用户、三方登录、外部账号绑定
+  auth                   登录、登出、JWT、当前用户、账号安全
   system                 user / role / permission / menu / dict / configitem
   organization           employee / orgunit
   integration            source / principal / identitylink
@@ -137,7 +137,7 @@ application
 domain
   model / acl / event   领域模型、端口接口、领域事件
 infrastructure
-  persistence / converter / acl / query / oauth / storage / cache
+  persistence / converter / acl / query / storage / cache
 ```
 
 ---
@@ -170,7 +170,7 @@ ArchUnit 必须验证（见 `arch/FourLayerArchitectureTest`、`arch/Architectur
 
 | 类别 | 路径前缀 | 认证方式 | 用途 |
 |---|---|---|---|
-| 公开入口 | `/api/public/**` | 无 | ping、公开配置、OAuth 入口与回调 |
+| 公开入口 | `/api/public/**` | 无 | 登录、登出、刷新、ping、公开配置 |
 | Open API | `/api/open/**` | `X-API-Token` | 外部回调 / 机器访问 |
 | 后台应用 | `/api/app/**` | Sa-Token JWT | 登录后的管理接口 |
 
@@ -203,7 +203,7 @@ ArchUnit 必须验证（见 `arch/FourLayerArchitectureTest`、`arch/Architectur
 - 通用：`400/401/403/404/409/413/429/500`（`SYSTEM_*`）
 - 认证：`1001/1004/1005`（`AUTH_*`，前端遇到这三个码会清理会话并跳登录）
 - 权限：`1003`（`PERMISSION_*`）
-- 业务域：`OAUTH_*` 9501+、`UNBIND_*` 9509、`FILE_*` 11001+
+- 业务域：`SOURCE_*` 9001+、`PRINCIPAL_*` 9101+、`CANDIDATE_*` 9201+、`FILE_*` 11001+
 
 新增错误码必须先在 `ErrorCode` 中登记，禁止裸写数字。
 
@@ -228,9 +228,6 @@ ArchUnit 必须验证（见 `arch/FourLayerArchitectureTest`、`arch/Architectur
   因此**不含** `updated_at`、`updated_by`、`deleted`。对应的 PO（`LoginLogPO` / `OperationLogPO`）也不继承审计列基类，
   不要为它们补审计列或逻辑删除。
 - 本地种子数据（`db/seed/local/**`）只允许在 `local` profile 下执行，且必须标注 `LOCAL-ONLY`。
-
-**已知限制**：`auth_provider.client_secret_encrypted` 列当前存放**明文** `client_secret`（列名为历史命名，尚未接入加密组件）。
-在接入 KMS/应用密钥加密前，禁止在日志或接口响应中回显该字段。
 
 Flyway：
 - 脚本位置：`backend/src/main/resources/db/migration/`
@@ -274,10 +271,9 @@ npm run test
 ## 安全红线
 
 1. 禁止引入 Spring Security Web 栈（仅允许使用 `spring-security-crypto` 做 BCrypt）。
-2. 禁止在日志、响应中输出密码、Token、密钥、三方 access_token。
+2. 禁止在日志、响应中输出密码、Token、密钥或其他访问凭证。
 3. 禁止硬编码生产环境凭据。
-4. 三方登录必须校验 `state`、`nonce`、`redirect_uri` 白名单。
-5. 绑定/解绑、登录失败必须写审计日志；多次失败要限流。
+4. 登录成功/失败必须写审计日志；多次失败要限流。
 
 ---
 

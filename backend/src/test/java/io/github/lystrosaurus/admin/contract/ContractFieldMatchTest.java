@@ -31,11 +31,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 前后端契约对齐测试（字段名 + 状态枚举）。
  *
- * <p>背景：曾发生「飞书点击绑定跳首页」的线上 bug——后端 {@code OAuthAuthorizeResponse} 序列化字段名为 {@code
- * authorizeUrl}，前端解构的是 {@code url}，拿到 {@code undefined} 后静默跳回首页。后端 MVC 测试只「自验证」后端发了什么，
- * 从不校验前端期望的字段名，因此该类契约裂缝长期未被发现。
- *
- * <p>本测试直接读取 {@code frontend/src/types/*.ts} 的类型声明，与后端 VO 的实际序列化字段做差集断言；同时校验前端状态枚举取值
+ * <p>直接读取 {@code frontend/src/types/*.ts} 的类型声明，与后端 VO 的实际序列化字段做差集断言；同时校验前端状态枚举取值
  * 必须落在后端枚举/校验约束之内。任一侧改字段名或枚举值而不同步，测试立即变红。
  */
 class ContractFieldMatchTest {
@@ -43,10 +39,6 @@ class ContractFieldMatchTest {
   /** 前端类型名 -> 后端 VO 全限定类名（按 (方法+路径) 配对，此处手工登记关键契约）。 */
   private static final Map<String, String> VO_MANIFEST =
       Map.of(
-          "OAuthAuthorizeUrl",
-          "io.github.lystrosaurus.admin.auth.application.vo.OAuthAuthorizeResponse",
-          "OAuthAccount",
-          "io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse",
           "SecurityProfileVO",
           "io.github.lystrosaurus.admin.auth.application.vo.SecurityProfileResponse",
           "UserVO",
@@ -187,15 +179,15 @@ class ContractFieldMatchTest {
     assertFalse(feValues.isEmpty(), "未在 frontend/src/types 解析到 EmploymentStatus 联合类型");
 
     Pattern pattern =
-        EmployeeUpdateRequest.class.getDeclaredField("employmentStatus").getAnnotation(
-            Pattern.class);
+        EmployeeUpdateRequest.class
+            .getDeclaredField("employmentStatus")
+            .getAnnotation(Pattern.class);
     assertNotNull(pattern, "EmployeeUpdateRequest.employmentStatus 缺少 @Pattern 约束");
 
     for (String v : feValues) {
       assertTrue(
           java.util.regex.Pattern.matches(pattern.regexp(), v),
-          String.format(
-              "前端 EmploymentStatus 取值 '%s' 不满足后端约束 %s", v, pattern.regexp()));
+          String.format("前端 EmploymentStatus 取值 '%s' 不满足后端约束 %s", v, pattern.regexp()));
     }
   }
 
@@ -210,23 +202,5 @@ class ContractFieldMatchTest {
     assertTrue(
         returnType.getActualTypeArguments()[0] == AppInfoResponse.class,
         "OpsController#info 的数据体必须是 AppInfoResponse，实际: " + returnType);
-  }
-
-  /**
-   * 显式回归用例：飞书 bug 的根因保护。
-   *
-   * <p>前端 {@code OAuthAuthorizeUrl} 期望字段 {@code url}；后端 {@code OAuthAuthorizeResponse} 必须序列化 {@code
-   * url}，且绝不能再出现 {@code authorizeUrl}。
-   */
-  @Test
-  void oauthAuthorizeUrlFieldIsUrlNotAuthorizeUrl() throws Exception {
-    Set<String> be =
-        backendFields("io.github.lystrosaurus.admin.auth.application.vo.OAuthAuthorizeResponse");
-    assertTrue(
-        be.contains("url"),
-        "OAuthAuthorizeResponse 必须序列化字段 'url'（前端 OAuthAuthorizeUrl.url 依赖此字段），实际字段: " + be);
-    assertFalse(
-        be.contains("authorizeUrl"),
-        "回归保护：OAuthAuthorizeResponse 不应再使用 'authorizeUrl'（曾导致飞书绑定跳首页）");
   }
 }

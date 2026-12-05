@@ -102,7 +102,7 @@ npm run test       # 单元测试（Vitest）
 ## 统一 API 约定
 
 - 路径前缀：
-  - `/api/public/**` 公开（ping、公开配置、OAuth 入口/回调）
+  - `/api/public/**` 公开（登录、登出、刷新、ping、公开配置）
   - `/api/open/**` 机器访问（`X-API-Token`）
   - `/api/app/**` 登录后的管理接口（Sa-Token JWT）
 - 统一响应体：

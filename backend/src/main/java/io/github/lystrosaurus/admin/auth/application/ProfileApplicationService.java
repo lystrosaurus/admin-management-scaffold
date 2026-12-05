@@ -1,8 +1,7 @@
 package io.github.lystrosaurus.admin.auth.application;
 
-import io.github.lystrosaurus.admin.audit.application.vo.LoginLogResponse;
 import io.github.lystrosaurus.admin.audit.application.LoginLogApplicationService;
-import io.github.lystrosaurus.admin.auth.application.vo.ExternalAccountResponse;
+import io.github.lystrosaurus.admin.audit.application.vo.LoginLogResponse;
 import io.github.lystrosaurus.admin.auth.application.vo.ProfileResponse;
 import io.github.lystrosaurus.admin.auth.application.vo.SecurityProfileResponse;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
@@ -10,10 +9,10 @@ import io.github.lystrosaurus.admin.system.menu.application.vo.MenuResponse;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuQueryPort;
 import io.github.lystrosaurus.admin.system.menu.domain.acl.MenuSummary;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryPort;
-import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.UserApplicationService;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,6 @@ public class ProfileApplicationService {
   private final UserApplicationService userApplicationService;
   private final RoleQueryPort roleQueryPort;
   private final MenuQueryPort menuQueryPort;
-  private final ExternalAccountApplicationService externalAccountApplicationService;
   private final LoginLogApplicationService loginLogApplicationService;
   private final AuthApplicationService authApplicationService;
   private final TokenSessionPort tokenSessionPort;
@@ -77,11 +75,9 @@ public class ProfileApplicationService {
     Long userId = tokenSessionPort.currentUserId();
 
     boolean hasPassword = authApplicationService.hasPassword(userId);
-    List<ExternalAccountResponse> boundAccounts =
-        externalAccountApplicationService.listByUserId(userId);
     List<LoginLogResponse> recentLogins = loginLogApplicationService.getRecentLogins(userId, 10);
 
-    return new SecurityProfileResponse(hasPassword, boundAccounts, recentLogins);
+    return new SecurityProfileResponse(hasPassword, recentLogins);
   }
 
   /** 菜单摘要转资料菜单响应（不构建子树，保持与原 MenuVO 一致的扁平结构） */

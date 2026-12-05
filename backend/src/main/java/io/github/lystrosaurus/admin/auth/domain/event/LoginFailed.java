@@ -8,8 +8,7 @@ import java.util.UUID;
  * 登录失败事件（用于登录审计）。
  *
  * @param userId 命中的用户ID（用户名不存在时为 null）
- * @param loginType 登录类型（PASSWORD/OAUTH）
- * @param providerCode OAuth 提供方编码（密码登录为 null）
+ * @param loginType 登录类型（当前为 PASSWORD）
  * @param ipAddress 客户端 IP
  * @param userAgent User-Agent
  * @param reason 失败原因（业务错误码，避免在日志中记录密码等敏感信息）
@@ -18,7 +17,6 @@ import java.util.UUID;
 public record LoginFailed(
     Long userId,
     String loginType,
-    String providerCode,
     String ipAddress,
     String userAgent,
     String reason,

@@ -33,12 +33,7 @@ class ErrorCodeTest {
               || category.equals("SOURCE")
               || category.equals("PRINCIPAL")
               || category.equals("CANDIDATE")
-              || category.equals("AUTH_PROVIDER")
-              || category.equals("EXTERNAL_ACCOUNT")
               || category.equals("EXTERNAL")
-              || category.equals("OAUTH")
-              || category.equals("BIND")
-              || category.equals("UNBIND")
               || category.equals("FILE"),
           "ErrorCode 类别应该是有效的: " + category);
     }

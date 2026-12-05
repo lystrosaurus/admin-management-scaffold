@@ -29,7 +29,7 @@ public class LoginLogPO implements PersistentObject, Serializable {
   /** 登录类型: PASSWORD/OAUTH */
   private String loginType;
 
-  /** OAuth提供方编码: LARK/WECOM/WECHAT */
+  /** 历史登录提供方编码；密码登录为 null */
   private String providerCode;
 
   /** IP地址 */

@@ -36,7 +36,7 @@ jobs:
       - name: Build (type-check + bundle)
         run: npm run build
 
-      # Vitest 单元测试 + OAuth 绑定流程测试（守住飞书跳首页类回归）
+      # Vitest 单元测试
       - name: Unit tests
         run: npm run test
 

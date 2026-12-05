@@ -30,7 +30,7 @@ public class LoginLogApplicationService {
         LoginLog.record(
             event.userId(),
             event.loginType(),
-            event.providerCode(),
+            null,
             event.ipAddress(),
             event.userAgent(),
             "SUCCESS",
@@ -45,7 +45,7 @@ public class LoginLogApplicationService {
         LoginLog.record(
             event.userId(),
             event.loginType(),
-            event.providerCode(),
+            null,
             event.ipAddress(),
             event.userAgent(),
             "FAILED",

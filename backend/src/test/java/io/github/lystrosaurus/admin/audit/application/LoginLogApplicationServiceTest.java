@@ -40,7 +40,7 @@ class LoginLogApplicationServiceTest {
     LocalDateTime occurredAt = LocalDateTime.of(2025, 1, 1, 10, 0);
 
     loginLogApplicationService.recordLogin(
-        new LoginSucceeded(1L, "PASSWORD", null, "127.0.0.1", "Chrome", occurredAt));
+        new LoginSucceeded(1L, "PASSWORD", "127.0.0.1", "Chrome", occurredAt));
 
     ArgumentCaptor<LoginLog> captor = ArgumentCaptor.forClass(LoginLog.class);
     verify(loginLogRepository).save(captor.capture());

@@ -59,7 +59,7 @@ ops            健康检查、应用信息
 
 | 类别 | 路径前缀 | 认证方式 | 用途 |
 |---|---|---|---|
-| 公开入口 | `/api/public/**` | 无 | ping、公开配置、OAuth 入口与回调 |
+| 公开入口 | `/api/public/**` | 无 | 登录、登出、刷新、ping、公开配置 |
 | Open API | `/api/open/**` | `X-API-Token` | 外部回调 / 机器访问 |
 | 后台应用 | `/api/app/**` | Sa-Token JWT | 登录后的管理接口 |
 

@@ -3,8 +3,6 @@ package io.github.lystrosaurus.admin;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import io.github.lystrosaurus.admin.auth.adapter.web.AuthExternalAccountController;
-import io.github.lystrosaurus.admin.auth.adapter.web.OAuthBindController;
 import io.github.lystrosaurus.admin.auth.annotation.PermitAll;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
 import io.github.lystrosaurus.admin.auth.annotation.RequiresRole;
@@ -30,14 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>扫描所有 {@code @RestController} 中 {@code @RequestMapping} 路径包含 {@code /app} 的类， 断言其每个 HTTP
  * 端点方法都携带 {@code @RequiresPermission} 或 {@code @PermitAll} （或类级携带 {@code @RequiresPermission}）。
  *
- * <p>额外断言：
- *
- * <ul>
- *   <li>(a) 禁止仅由类级 {@code @RequiresRole} 保护的端点（缺少方法级授权注解）。
- *   <li>(b) {@code @PermitAll} 不得出现在 AuthExternalAccountController 与 OAuthBindController 的 bind /
- *       unbind 方法上（均为需鉴权的绑定/解绑动作，必须 {@code @RequiresPermission}）。 OAuthBindController 的 bind/unbind
- *       经铁律决策改为 {@code @RequiresPermission} （自 scope，当前登录用户绑定/解绑自身三方账号），故此处同样对其设限。
- * </ul>
+ * <p>同时禁止仅由类级 {@code @RequiresRole} 保护、缺少方法级授权注解的端点。
  */
 class AuthzCoverageTest {
 
@@ -73,7 +64,7 @@ class AuthzCoverageTest {
         boolean methodPermitAll = method.isAnnotationPresent(PermitAll.class);
         boolean methodRequiresRole = method.isAnnotationPresent(RequiresRole.class);
 
-        // (a) 禁止仅由类级 @RequiresRole 保护的端点
+        // 禁止仅由类级 @RequiresRole 保护的端点
         if (!methodRequiresPermission
             && !methodPermitAll
             && !classLevelRequiresPermission
@@ -94,13 +85,6 @@ class AuthzCoverageTest {
                 "%s#%s 缺少 @RequiresPermission / @PermitAll，且类级无 @RequiresPermission",
                 clazz.getSimpleName(), method.getName()));
 
-        // (b) bind / unbind 方法不得出现 @PermitAll
-        if (methodPermitAll && isForbiddenPermitAll(clazz, method)) {
-          fail(
-              String.format(
-                  "%s#%s 不应出现 @PermitAll（bind/unbind 需鉴权）",
-                  clazz.getSimpleName(), method.getName()));
-        }
         checked++;
       }
     }
@@ -131,16 +115,5 @@ class AuthzCoverageTest {
         || method.isAnnotationPresent(PutMapping.class)
         || method.isAnnotationPresent(DeleteMapping.class)
         || method.isAnnotationPresent(RequestMapping.class);
-  }
-
-  private boolean isForbiddenPermitAll(Class<?> clazz, Method method) {
-    // 铁律：OAuthBindController.bind/unbind 已改为 @RequiresPermission（自 scope），
-    // 禁止 @PermitAll。此处对 AuthExternalAccountController 与 OAuthBindController 的
-    // bind/unbind 统一设限，任一经 @PermitAll 标注即触发 CI 失败。
-    if (clazz.equals(AuthExternalAccountController.class)
-        || clazz.equals(OAuthBindController.class)) {
-      return method.getName().equals("bind") || method.getName().equals("unbind");
-    }
-    return false;
   }
 }

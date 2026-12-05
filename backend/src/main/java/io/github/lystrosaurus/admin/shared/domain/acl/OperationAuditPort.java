@@ -7,7 +7,7 @@ public interface OperationAuditPort {
    * 记录一次管理端操作。
    *
    * @param operationType 操作类型（如 ACCOUNT_BIND / PERMISSION_ASSIGN / USER_DELETE）
-   * @param targetType 目标类型（如 EXTERNAL_ACCOUNT / ROLE / USER）
+   * @param targetType 目标类型（如 ROLE / USER）
    * @param targetId 目标ID
    * @param detailJson 操作详情 JSON（可空）
    */

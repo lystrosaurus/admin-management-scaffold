@@ -7,8 +7,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
     css: true,
-    // e2e/ 是 Playwright 专属（依赖 @playwright/test，离线未安装），不被 vitest 收集
-    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/.git/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.git/**'],
   },
   resolve: {
     alias: {

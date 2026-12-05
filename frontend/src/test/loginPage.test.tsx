@@ -71,4 +71,11 @@ describe('登录页表单提交', () => {
     await waitFor(() => expect(mockLogin).toHaveBeenCalledWith('admin', 'admin123'));
     expect(mockLogin).toHaveBeenCalledTimes(1);
   });
+
+  it('不再展示三方登录入口', () => {
+    renderLogin();
+
+    expect(screen.queryByText('其他登录方式')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /飞书|企业微信|微信/ })).not.toBeInTheDocument();
+  });
 });

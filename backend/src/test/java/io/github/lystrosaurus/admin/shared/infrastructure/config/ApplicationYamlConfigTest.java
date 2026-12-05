@@ -29,24 +29,24 @@ class ApplicationYamlConfigTest {
   }
 
   @Test
-  @DisplayName("OAuth 回调白名单必须覆盖三套前端 dev server 端口")
+  @DisplayName("local profile 应允许 schema 迁移晚于 V900 本地种子应用")
   @SuppressWarnings("unchecked")
-  void oauth_redirect_whitelist_should_cover_frontend_ports() throws Exception {
-    Map<String, Object> root = loadApplicationYaml();
-    Map<String, Object> app = (Map<String, Object>) root.get("app");
-    Map<String, Object> oauth = (Map<String, Object>) app.get("oauth");
-    String whitelist = String.valueOf(oauth.get("redirect-whitelist"));
-
-    assertTrue(whitelist.contains("http://localhost:3000"), whitelist);
-    assertTrue(whitelist.contains("http://localhost:3100"), whitelist);
-    assertTrue(whitelist.contains("http://localhost:3200"), whitelist);
-    assertNotNull(oauth.get("redirect-uri"));
+  void local_profile_should_allow_migrations_after_local_seed() throws Exception {
+    Map<String, Object> root = loadApplicationYaml("/application-local.yml");
+    Map<String, Object> flyway = (Map<String, Object>) root.get("spring.flyway");
+    assertNotNull(flyway, "application-local.yml 缺少 spring.flyway 配置");
+    assertEquals(Boolean.TRUE, flyway.get("out-of-order"));
   }
 
   @SuppressWarnings("unchecked")
   private Map<String, Object> loadApplicationYaml() throws Exception {
-    try (InputStream in = getClass().getResourceAsStream("/application.yml")) {
-      assertNotNull(in, "application.yml 不存在");
+    return loadApplicationYaml("/application.yml");
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> loadApplicationYaml(String resource) throws Exception {
+    try (InputStream in = getClass().getResourceAsStream(resource)) {
+      assertNotNull(in, resource + " 不存在");
       return new Yaml().load(in);
     }
   }

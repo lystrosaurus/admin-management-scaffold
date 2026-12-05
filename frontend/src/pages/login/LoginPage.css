@@ -43,16 +43,3 @@
   justify-content: space-between;
   align-items: center;
 }
-
-/* OAuth 登录按钮区域 */
-.login-card__oauth {
-  display: flex;
-  justify-content: center;
-  padding-bottom: 8px;
-}
-
-/* OAuth 按钮悬浮效果 */
-.login-card__oauth-btn:hover {
-  transform: scale(1.1);
-  transition: transform 0.2s ease;
-}

@@ -221,6 +221,39 @@ class FlywayMigrationTest {
   }
 
   @Test
+  @DisplayName("V22: 应删除 OAuth 表和权限并保留 integration 表")
+  void v22_should_remove_oauth_tables_and_permissions() {
+    Long oauthTableCount =
+        jdbc()
+            .queryForObject(
+                """
+                SELECT COUNT(*) FROM information_schema.tables
+                WHERE table_schema = DATABASE()
+                  AND table_name IN ('auth_provider', 'auth_external_account')
+                """,
+                Long.class);
+    assertEquals(0L, oauthTableCount, "V22 应删除 OAuth 认证源和外部账号表");
+
+    Long oauthPermissionCount =
+        jdbc()
+            .queryForObject(
+                """
+                SELECT COUNT(*) FROM sys_permission
+                WHERE code IN (
+                  'auth:external-account:view',
+                  'auth:external-account:bind',
+                  'auth:external-account:unbind'
+                )
+                """,
+                Long.class);
+    assertEquals(0L, oauthPermissionCount, "V22 应删除三方账号权限");
+
+    List<Map<String, Object>> integrationTables =
+        jdbc().queryForList("SHOW TABLES LIKE 'ext_source'");
+    assertFalse(integrationTables.isEmpty(), "integration 外部身份源表应保留");
+  }
+
+  @Test
   @DisplayName("V3: 应插入 8 条基础权限")
   void v3_should_insert_permissions() {
     Long count =

@@ -3,8 +3,8 @@ package io.github.lystrosaurus.admin.auth.application;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.auth.application.command.LoginCommand;
+import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.auth.domain.acl.ClientRequestInfoPort;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
 import io.github.lystrosaurus.admin.auth.domain.event.LoginSucceeded;
@@ -114,7 +114,6 @@ class AuthApplicationServiceTest {
     LoginSucceeded event = captor.getValue();
     assertEquals(1L, event.userId());
     assertEquals("PASSWORD", event.loginType());
-    assertNull(event.providerCode());
     assertEquals("127.0.0.1", event.ipAddress());
     assertEquals("Chrome", event.userAgent());
     assertNotNull(event.occurredAt());

@@ -1,7 +1,7 @@
 package io.github.lystrosaurus.admin.auth.application;
 
-import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.auth.application.command.LoginCommand;
+import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.auth.domain.acl.ClientRequestInfoPort;
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
 import io.github.lystrosaurus.admin.auth.domain.event.LoginFailed;
@@ -79,7 +79,7 @@ public class AuthApplicationService {
     }
 
     // 4. 建立会话并返回登录响应
-    String token = establishSession(user, "PASSWORD", null);
+    String token = establishSession(user);
     return new LoginResponse(token, toUserResponse(user));
   }
 
@@ -89,29 +89,10 @@ public class AuthApplicationService {
         new LoginFailed(
             userId,
             "PASSWORD",
-            null,
             clientRequestInfoPort.clientIp(),
             clientRequestInfoPort.userAgent(),
             String.valueOf(errorCode),
             LocalDateTime.now()));
-  }
-
-  /**
-   * 三方登录（已绑定账号）建立会话。
-   *
-   * <p>不校验密码，但用户状态、tokenVersion 写入、审计事件与最后登录时间更新与密码登录一致。
-   *
-   * @param userId 用户ID
-   * @param providerCode 认证源编码
-   * @return JWT Token
-   */
-  public String loginByOAuth(Long userId, String providerCode) {
-    User user =
-        userRepository
-            .findById(UserId.of(userId))
-            .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-    assertLoginable(user);
-    return establishSession(user, "OAUTH", providerCode);
   }
 
   /** 校验账号可登录（未禁用/锁定） */
@@ -124,12 +105,10 @@ public class AuthApplicationService {
   /**
    * 建立登录会话：登录、写入 tokenVersion、发布审计事件、更新最后登录信息。
    *
-   * @param user 已通过认证的用户
-   * @param authType 认证方式（PASSWORD / OAUTH）
-   * @param providerCode 认证源编码（OAuth 时非空）
+   * @param user 已通过密码认证的用户
    * @return JWT Token
    */
-  private String establishSession(User user, String authType, String providerCode) {
+  private String establishSession(User user) {
     // 1. 登录
     tokenSessionPort.login(user.id().value());
 
@@ -140,8 +119,7 @@ public class AuthApplicationService {
     domainEventPublisher.publish(
         new LoginSucceeded(
             user.id().value(),
-            authType,
-            providerCode,
+            "PASSWORD",
             clientRequestInfoPort.clientIp(),
             clientRequestInfoPort.userAgent(),
             LocalDateTime.now()));
