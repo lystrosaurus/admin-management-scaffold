@@ -248,6 +248,13 @@ class FlywayMigrationTest {
                 Long.class);
     assertEquals(0L, oauthPermissionCount, "V22 应删除三方账号权限");
 
+    Long oauthRoleAssignmentCount =
+        jdbc()
+            .queryForObject(
+                "SELECT COUNT(*) FROM sys_role_permission WHERE permission_id IN (30, 31, 32)",
+                Long.class);
+    assertEquals(0L, oauthRoleAssignmentCount, "V22 应删除三方账号的授权关联");
+
     List<Map<String, Object>> integrationTables =
         jdbc().queryForList("SHOW TABLES LIKE 'ext_source'");
     assertFalse(integrationTables.isEmpty(), "integration 外部身份源表应保留");

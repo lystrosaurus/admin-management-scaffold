@@ -15,7 +15,7 @@
 | 数据库迁移 | Flyway（自动迁移 + baseline） | 随 Spring Boot |
 | 存储 | MySQL 8 + Redis | — |
 
-> 安全红线：仅允许 `spring-security-crypto` 做 BCrypt，**不引入 Spring Security Web 栈**；日志/响应中禁止输出密码、Token、密钥、三方 `access_token`；三方登录必须校验 `state` / `nonce` / `redirect_uri` 白名单。
+> 安全红线：仅允许 `spring-security-crypto` 做 BCrypt，**不引入 Spring Security Web 栈**；日志/响应中禁止输出密码、Token、密钥或其他访问凭证。
 
 ---
 
@@ -44,7 +44,7 @@ config         Spring Bean、Jackson、Sa-Token、MyBatis-Plus、Web、Redisson�
 common         ApiResponse<T>、ErrorCode、BusinessException、通用常量
 web            GlobalExceptionHandler、RequestLogFilter、参数校验辅助
 infra          persistence（BaseEntity、Audit）、redis、storage
-auth           登录/登出/JWT、当前用户、三方登录、外部账号绑定
+auth           登录/登出/JWT、当前用户、账号安全
 system         user / role / permission / menu / dict / configitem
 organization   employee / orgunit
 integration    source / principal / identitylink

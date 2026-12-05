@@ -56,10 +56,3 @@ export interface ProfileVO {
   permissions: string[];
   menus: MenuVO[];
 }
-
-/**
- * 安全资料（对应后端 SecurityProfileVO）
- */
-export interface SecurityProfileVO {
-  hasPassword: boolean;
-}

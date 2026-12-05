@@ -49,7 +49,7 @@ Transform imperative tasks into verifiable goals:
 For this project:
 - State a brief plan for multi-step tasks
 - Backend changes: ensure `mvn test` passes (when local dependencies are available)
-- Frontend changes: ensure `npm run test` / relevant e2e passes
+- Frontend changes: ensure `npm run lint`, `npm run test`, and `npm run build` pass
 - If the same problem fails 3 times in a row, pause and reassess
 
 ## Common Commands
@@ -80,7 +80,7 @@ Backend is a modular monolith.
 ```
 io.github.lystrosaurus.admin
 ├── shared          # ApiResponse/ErrorCode/BusinessException, paging, cache, locks, persistence base, global exception handling
-├── auth            # authentication and external account binding
+├── auth            # authentication, current user, account security
 ├── system          # user / role / permission / menu / dict / config
 ├── organization    # employee / orgunit
 ├── integration     # external sources / principals / identity links
@@ -133,7 +133,7 @@ Unified response:
 
 - `code = 200` means success; anything else is a business/system error (HTTP status mirrors it where meaningful)
 - Error codes are **integers** defined in `shared/kernel/exception/ErrorCode.java`
-- Naming format: `CATEGORY_NUMBER` (e.g. `AUTH_401`), values: auth `1001/1004/1005`, permission `1003`, OAuth `9501+`, file `11001+`
+- Naming format: `CATEGORY_NUMBER` (e.g. `AUTH_401`), values: auth `1001/1004/1005`, permission `1003`, source `9001+`, principal `9101+`, candidate `9201+`, file `11001+`
 
 Explicit exceptions to the unified envelope:
 - File download (`GET /api/app/files/{id}/download`) returns `ResponseEntity<InputStreamResource>` with `Content-Type: application/octet-stream`
@@ -153,7 +153,7 @@ Explicit exceptions to the unified envelope:
 Exceptions to the audit-column convention (explicitly documented, see `V21__align_audit_log_and_auth_provider.sql`):
 - `sys_login_log` / `sys_operation_log` are append-only and therefore have no `updated_at`, `updated_by`, `deleted`
 
-Known limitation: `auth_provider.client_secret_encrypted` currently stores the plaintext `client_secret` (legacy column name, no encryption component wired yet). Never echo it in logs or responses.
+
 
 ## Testing
 

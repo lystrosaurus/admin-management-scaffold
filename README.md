@@ -40,7 +40,7 @@ admin-management-scaffold/
 
 ## 功能模块（后端）
 
-- **auth**：登录/登出/JWT、当前用户、三方登录（WeChat / WeCom）、外部账号绑定
+- **auth**：登录/登出/JWT、当前用户、账号安全
 - **system**：用户、角色、权限、菜单、数据字典、配置项
 - **organization**：员工、组织单元
 - **integration**：外部身份源、主体、身份匹配候选

@@ -93,7 +93,7 @@
 
 **对本项目的具体化**：
 - 后端变更必须能通过 `mvn test`（如具备本地依赖环境）。
-- 前端变更必须能通过 `npm run test`（Vitest）/ 对应 e2e（Playwright）。
+- 前端变更必须能通过 `npm run lint`、`npm run test`（Vitest）和 `npm run build`。
 - 后端提交前执行格式化；前端保持现有 lint / format 流程。
 
 **失败熔断**：同一问题连续失败 3 次后，必须暂停并重新评估策略，而非盲目重试。

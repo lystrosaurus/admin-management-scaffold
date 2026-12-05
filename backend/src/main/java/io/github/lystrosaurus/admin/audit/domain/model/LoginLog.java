@@ -11,7 +11,7 @@ public class LoginLog {
   /** 用户ID */
   private final Long userId;
 
-  /** 登录类型: PASSWORD/OAUTH */
+  /** 登录类型（历史记录可能包含 OAUTH，当前仅写 PASSWORD） */
   private final String loginType;
 
   /** 历史登录提供方编码；密码登录为 null */

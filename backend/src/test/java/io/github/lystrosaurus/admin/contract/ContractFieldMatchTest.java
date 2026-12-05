@@ -39,8 +39,6 @@ class ContractFieldMatchTest {
   /** 前端类型名 -> 后端 VO 全限定类名（按 (方法+路径) 配对，此处手工登记关键契约）。 */
   private static final Map<String, String> VO_MANIFEST =
       Map.of(
-          "SecurityProfileVO",
-          "io.github.lystrosaurus.admin.auth.application.vo.SecurityProfileResponse",
           "UserVO",
           "io.github.lystrosaurus.admin.system.user.application.vo.UserResponse",
           "MenuVO",
