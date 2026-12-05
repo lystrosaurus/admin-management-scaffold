@@ -15,8 +15,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 /**
  * 角色授权变更后的会话吊销监听者。
  *
- * <p>权限/菜单变更会改变该角色下所有用户的可见能力，因此递增其 tokenVersion 并清理 Redis 中的会话版本：拦截器对缺失键采用
- * fail-closed，旧 Token 随即失效，用户需重新登录以获取新的权限上下文。
+ * <p>权限/菜单变更会改变该角色下所有用户的可见能力，因此递增其 tokenVersion 并清理 Redis 中的会话版本：拦截器对缺失键采用 fail-closed，旧 Token
+ * 随即失效，用户需重新登录以获取新的权限上下文。
  */
 @Slf4j
 @Component

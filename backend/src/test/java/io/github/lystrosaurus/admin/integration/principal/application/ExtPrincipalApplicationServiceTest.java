@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.application.assembler.ExtPrincipalAssembler;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.domain.acl.ExtPrincipalRepository;
 import io.github.lystrosaurus.admin.integration.principal.domain.model.ExtPrincipal;
 import io.github.lystrosaurus.admin.integration.principal.domain.model.ExtPrincipalErrorCode;

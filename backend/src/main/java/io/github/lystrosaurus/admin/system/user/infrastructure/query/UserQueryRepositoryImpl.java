@@ -1,10 +1,10 @@
 package io.github.lystrosaurus.admin.system.user.infrastructure.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
 import io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper;
-import io.github.lystrosaurus.admin.organization.employee.domain.acl.EmployeeQueryPort;
 import io.github.lystrosaurus.admin.system.role.domain.acl.RoleQueryPort;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserQueryRepository;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRoleInfo;

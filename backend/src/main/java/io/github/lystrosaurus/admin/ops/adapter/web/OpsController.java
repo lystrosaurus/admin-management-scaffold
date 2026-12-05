@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.ops.adapter.web;
 
 import io.github.lystrosaurus.admin.auth.annotation.RequiresPermission;
-import io.github.lystrosaurus.admin.ops.application.vo.AppInfoResponse;
 import io.github.lystrosaurus.admin.ops.application.OpsApplicationService;
+import io.github.lystrosaurus.admin.ops.application.vo.AppInfoResponse;
 import io.github.lystrosaurus.admin.shared.adapter.web.ApiResponse;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

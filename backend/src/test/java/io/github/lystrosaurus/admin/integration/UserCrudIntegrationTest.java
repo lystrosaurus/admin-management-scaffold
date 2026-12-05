@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.lystrosaurus.admin.IntegrationTest;
 import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.UserApplicationService;
 import io.github.lystrosaurus.admin.system.user.application.command.UserCreateCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.UserQuery;
 import io.github.lystrosaurus.admin.system.user.application.command.UserUpdateCommand;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;
 import io.github.lystrosaurus.admin.system.user.domain.model.UserErrorCode;
 import io.github.lystrosaurus.admin.system.user.domain.model.UserId;
@@ -29,8 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 class UserCrudIntegrationTest extends IntegrationTest {
 
   /**
-   * 本用例关注 CRUD 语义，不搭建 Sa-Token 登录态；数据权限过滤行为由 {@link DataScopeIntegrationTest}
-   * 与查询仓储单测覆盖，这里用 mock 让范围返回 ALL（null）。
+   * 本用例关注 CRUD 语义，不搭建 Sa-Token 登录态；数据权限过滤行为由 {@link DataScopeIntegrationTest} 与查询仓储单测覆盖，这里用 mock
+   * 让范围返回 ALL（null）。
    */
   @org.springframework.test.context.bean.override.mockito.MockitoBean
   private io.github.lystrosaurus.admin.shared.infrastructure.datascope.DataScopeHelper

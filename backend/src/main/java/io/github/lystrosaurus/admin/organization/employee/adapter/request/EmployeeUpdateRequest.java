@@ -27,8 +27,7 @@ public record EmployeeUpdateRequest(
     @Email(message = "邮箱格式不正确") String email,
     @Size(max = 64) String jobTitle,
     Long primaryOrgId,
-    @Pattern(regexp = "ACTIVE|RESIGNED|SUSPENDED", message = "在职状态值不合法")
-        String employmentStatus,
+    @Pattern(regexp = "ACTIVE|RESIGNED|SUSPENDED", message = "在职状态值不合法") String employmentStatus,
     LocalDate entryDate,
     LocalDate leaveDate,
     Long userId) {

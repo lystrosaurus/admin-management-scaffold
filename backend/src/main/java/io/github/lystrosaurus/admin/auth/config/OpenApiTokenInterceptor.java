@@ -28,11 +28,12 @@ public class OpenApiTokenInterceptor implements HandlerInterceptor {
   }
 
   @Override
-  public boolean preHandle(
-      HttpServletRequest request, HttpServletResponse response, Object handler)
+  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
       throws IOException {
     if (expectedToken == null || expectedToken.isBlank()) {
-      log.warn("Open API 未配置 app.open-api.token，按 fail-closed 拒绝 {} {}", request.getMethod(),
+      log.warn(
+          "Open API 未配置 app.open-api.token，按 fail-closed 拒绝 {} {}",
+          request.getMethod(),
           request.getRequestURI());
       reject(response, "Open API 未启用");
       return false;
@@ -40,8 +41,7 @@ public class OpenApiTokenInterceptor implements HandlerInterceptor {
 
     String provided = request.getHeader(HEADER_NAME);
     if (provided == null || !constantTimeEquals(provided, expectedToken)) {
-      log.warn("Open API 令牌校验失败: {} from {}", request.getRequestURI(),
-          request.getRemoteAddr());
+      log.warn("Open API 令牌校验失败: {} from {}", request.getRequestURI(), request.getRemoteAddr());
       reject(response, "X-API-Token 无效");
       return false;
     }

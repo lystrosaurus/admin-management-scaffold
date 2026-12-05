@@ -1,9 +1,9 @@
 package io.github.lystrosaurus.admin.file.application;
 
 import io.github.lystrosaurus.admin.auth.domain.acl.TokenSessionPort;
+import io.github.lystrosaurus.admin.file.application.command.FileUploadCommand;
 import io.github.lystrosaurus.admin.file.application.vo.FileDownloadResponse;
 import io.github.lystrosaurus.admin.file.application.vo.FileResponse;
-import io.github.lystrosaurus.admin.file.application.command.FileUploadCommand;
 import io.github.lystrosaurus.admin.file.domain.acl.FileRepository;
 import io.github.lystrosaurus.admin.file.domain.acl.FileStoragePort;
 import io.github.lystrosaurus.admin.file.domain.model.SysFile;
@@ -43,10 +43,8 @@ public class FileApplicationService {
    */
   private static final Set<String> ALLOWED_EXTENSIONS =
       Set.of(
-          "png", "jpg", "jpeg", "gif", "bmp", "webp",
-          "pdf", "txt", "csv", "md", "json", "xml",
-          "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-          "zip", "rar", "7z");
+          "png", "jpg", "jpeg", "gif", "bmp", "webp", "pdf", "txt", "csv", "md", "json", "xml",
+          "doc", "docx", "xls", "xlsx", "ppt", "pptx", "zip", "rar", "7z");
 
   private final FileRepository fileRepository;
   private final FileStoragePort fileStoragePort;

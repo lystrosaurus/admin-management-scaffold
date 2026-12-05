@@ -1,8 +1,8 @@
 package io.github.lystrosaurus.admin.integration.identitylink.application;
 
-import io.github.lystrosaurus.admin.integration.identitylink.application.vo.IdentityLinkCandidateResponse;
 import io.github.lystrosaurus.admin.integration.identitylink.application.assembler.IdentityLinkCandidateAssembler;
 import io.github.lystrosaurus.admin.integration.identitylink.application.command.IdentityLinkCandidateCreateCommand;
+import io.github.lystrosaurus.admin.integration.identitylink.application.vo.IdentityLinkCandidateResponse;
 import io.github.lystrosaurus.admin.integration.identitylink.domain.acl.IdentityLinkCandidateRepository;
 import io.github.lystrosaurus.admin.integration.identitylink.domain.model.IdentityLinkCandidate;
 import io.github.lystrosaurus.admin.integration.identitylink.domain.model.IdentityLinkCandidateErrorCode;

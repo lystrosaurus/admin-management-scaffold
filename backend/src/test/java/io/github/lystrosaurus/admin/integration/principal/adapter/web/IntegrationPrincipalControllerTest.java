@@ -14,11 +14,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import io.github.lystrosaurus.admin.integration.principal.adapter.request.ExtPrincipalCreateRequest;
 import io.github.lystrosaurus.admin.integration.principal.adapter.request.ExtPrincipalUpdateRequest;
-import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalIdentifierResponse;
-import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.application.ExtPrincipalApplicationService;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalCreateCommand;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalUpdateCommand;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalIdentifierResponse;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.domain.model.ExtPrincipalErrorCode;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
 import io.github.lystrosaurus.admin.test.SaTokenTest;

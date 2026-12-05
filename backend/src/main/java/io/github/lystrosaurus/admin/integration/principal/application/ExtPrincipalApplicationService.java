@@ -1,9 +1,9 @@
 package io.github.lystrosaurus.admin.integration.principal.application;
 
-import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.application.assembler.ExtPrincipalAssembler;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalCreateCommand;
 import io.github.lystrosaurus.admin.integration.principal.application.command.ExtPrincipalUpdateCommand;
+import io.github.lystrosaurus.admin.integration.principal.application.vo.ExtPrincipalResponse;
 import io.github.lystrosaurus.admin.integration.principal.domain.acl.ExtPrincipalRepository;
 import io.github.lystrosaurus.admin.integration.principal.domain.model.ExtPrincipal;
 import io.github.lystrosaurus.admin.integration.principal.domain.model.ExtPrincipalErrorCode;

@@ -10,10 +10,11 @@ import org.springframework.stereotype.Component;
 /**
  * 客户端 IP 获取工具。
  *
- * <p>安全约束：只有在请求的直连地址（{@code remoteAddr}）属于受信代理网段时，才解析 {@code X-Forwarded-For} /
- * {@code X-Real-IP}；否则一律使用 {@code remoteAddr}，避免调用方伪造代理头绕过限流或污染审计日志。
+ * <p>安全约束：只有在请求的直连地址（{@code remoteAddr}）属于受信代理网段时，才解析 {@code X-Forwarded-For} / {@code
+ * X-Real-IP}；否则一律使用 {@code remoteAddr}，避免调用方伪造代理头绕过限流或污染审计日志。
  *
- * <p>受信代理网段通过 {@code app.web.trusted-proxies} 配置（逗号分隔，支持 {@code 10.0.0.0/8} 形式与精确 IP），默认空表示不信任任何代理头。
+ * <p>受信代理网段通过 {@code app.web.trusted-proxies} 配置（逗号分隔，支持 {@code 10.0.0.0/8} 形式与精确
+ * IP），默认空表示不信任任何代理头。
  */
 @Component
 public class ClientIpUtil {

@@ -1,20 +1,20 @@
 package io.github.lystrosaurus.admin.system.user.application;
 
-import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.annotation.AggregateLock;
+import io.github.lystrosaurus.admin.shared.application.vo.PageResult;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.domain.acl.OperationAuditPort;
 import io.github.lystrosaurus.admin.shared.domain.acl.Page;
 import io.github.lystrosaurus.admin.shared.domain.acl.PageQuery;
 import io.github.lystrosaurus.admin.shared.domain.exception.DomainException;
-import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
-import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.application.assembler.UserAssembler;
 import io.github.lystrosaurus.admin.system.user.application.command.BindEmployeeCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.ChangePasswordCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.UserCreateCommand;
 import io.github.lystrosaurus.admin.system.user.application.command.UserQuery;
 import io.github.lystrosaurus.admin.system.user.application.command.UserUpdateCommand;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserDetailResponse;
+import io.github.lystrosaurus.admin.system.user.application.vo.UserResponse;
 import io.github.lystrosaurus.admin.system.user.domain.acl.EmployeeExistenceChecker;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserQueryRepository;
 import io.github.lystrosaurus.admin.system.user.domain.acl.UserRepository;

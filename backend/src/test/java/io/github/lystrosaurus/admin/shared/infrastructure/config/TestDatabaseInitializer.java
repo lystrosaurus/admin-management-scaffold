@@ -20,12 +20,15 @@ public class TestDatabaseInitializer {
   private static final String PORT = System.getenv().getOrDefault("TEST_DB_PORT", "3306");
 
   private static final String URL =
-      "jdbc:mysql://localhost:" + PORT + "/admin_scaffold_test"
+      "jdbc:mysql://localhost:"
+          + PORT
+          + "/admin_scaffold_test"
           + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
           + "&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true";
 
   private static final String ADMIN_URL =
-      "jdbc:mysql://localhost:" + PORT
+      "jdbc:mysql://localhost:"
+          + PORT
           + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
           + "&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true";
 

@@ -82,9 +82,9 @@ class FourLayerArchitectureTest {
   /**
    * application 层不得反向依赖 adapter 层。
    *
-   * <p>入参/出参 DTO（原 {@code adapter.request} / {@code adapter.response}）与分页封装 {@code PageResult} 已统一上移到各模块的
-   * {@code application.query} / {@code application.vo} 包，使依赖方向保持标准的 {@code adapter -> application -> domain}
-   * 单向流动；此规则固化该约束，防止 DTO 再次被放回 adapter 层而被 application 反向引用。
+   * <p>入参/出参 DTO（原 {@code adapter.request} / {@code adapter.response}）与分页封装 {@code PageResult}
+   * 已统一上移到各模块的 {@code application.query} / {@code application.vo} 包，使依赖方向保持标准的 {@code adapter ->
+   * application -> domain} 单向流动；此规则固化该约束，防止 DTO 再次被放回 adapter 层而被 application 反向引用。
    */
   @Test
   @DisplayName("application 不应依赖 adapter（入参/出参 DTO 必须位于 application 层）")

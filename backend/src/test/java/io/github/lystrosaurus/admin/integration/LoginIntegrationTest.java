@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import cn.dev33.satoken.context.mock.SaTokenContextMockUtil;
 import io.github.lystrosaurus.admin.IntegrationTest;
-import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.auth.application.AuthApplicationService;
 import io.github.lystrosaurus.admin.auth.application.command.LoginCommand;
+import io.github.lystrosaurus.admin.auth.application.vo.LoginResponse;
 import io.github.lystrosaurus.admin.shared.domain.acl.IdGenerator;
 import io.github.lystrosaurus.admin.shared.kernel.exception.BusinessException;
 import io.github.lystrosaurus.admin.shared.kernel.exception.ErrorCode;
